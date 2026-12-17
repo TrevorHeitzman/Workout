@@ -1,0 +1,82 @@
+# Workout: project notes
+
+A workout tracker the owner uses daily on his iPhone as a Home Screen app.
+Live at https://trevorheitzman.github.io/Workout/ (GitHub Pages, `main` branch, repository root).
+
+Keep this file current. When the owner decides something, add it under Decisions in the same commit as the change.
+
+## Making a change
+
+1. Edit files in `dev/`. The root `index.html`, `local.js`, `sw.js` and `manifest.webmanifest` are built: never edit them by hand.
+2. Run `python3 dev/check.py`. It builds, runs every test and saves screenshots. Look at `dev/shots/all.png` after a visual change.
+3. Commit and push to `main`. That is the release; he asked for updates to reach his phone this way. Pages takes a minute or two.
+4. Confirm it is live: `sw.js` on the site should carry the version that the build printed (add `?v=` and something new to the address to avoid a cached copy).
+5. Tell him to close and reopen the app.
+
+| File | What it is |
+|---|---|
+| `dev/app.html` | The whole app: styles, logic, screens (Preact + htm, no framework build) |
+| `dev/local.js` | Saves to the phone's localStorage; backup and restore |
+| `dev/arts.json` | Character drawings (SVG) |
+| `dev/sw.js` | Offline support |
+| `dev/build.py`, `dev/check.py` | Build; build + test |
+
+Read only the part of `app.html` you need: search for the function name. Add a check to `check.py` for each bug fixed.
+
+## Working with the owner
+
+- He is on his phone, tests on the real app and sends screenshots. He wants to judge the real thing, not mockups.
+- Plain language, short replies, no code talk. "Do what you think is needed" is a common answer: pick a sensible default and say what you chose.
+- The repository is public. Never commit his workout history, a backup file or personal details. Tests use made-up data.
+
+## Decisions
+
+**Purpose**
+- Functional first: open the app and log reps fast. Really nice and clean. Motivating, with Duolingo-like animations and a celebration on finishing.
+- Should eventually suit every level, but must meet his needs now.
+
+**Look**
+- Dark, a sister app to Kakehashi (his WaniKani app): gradient cards and friendly original characters (kettlebell, sloth, octopus, frog and others).
+- Today page is the simple version: one card per exercise. He turned down the busier "polished" one.
+- Weekday row at the top (Monday to Sunday), with the streak at the end of the row.
+- His three main exercises (push-ups, pull-ups, curls) must fit on screen without scrolling.
+
+**Training**
+- Every exercise every training day. Three sets each is our default; he has not confirmed the number.
+- Target = 80% of the last max, rounded. Any day can be a training day.
+- Max test every 4 weeks, on a Sunday, or any day he sets. One big set each.
+- "Last time" line on each card. "Ease me in" offers sets at 75% of target after a long break, until the next max test.
+- Add exercise is always visible on Today: just today, or every workout.
+- Swipe left removes an exercise for that day only, with Undo and a "Bring back" link.
+
+**Streaks**
+- Counted in weeks, not days. His goal is 2 sessions a week.
+- A session counts after at least one set of every exercise planned that day. Removed exercises don't count against it.
+- Changing the goal must never punish him: past weeks and a finished week stay won.
+- A freeze is earned every 4 weeks (2 at most) and covers a missed week. Rest days never break a streak.
+
+**Platform**
+- Home Screen web app, because he did not want Claude's bar at the top. The older Claude artifact copy is retired: don't update it.
+- A native version (Expo / React Native, App Store) comes later, once the design settles. The screens would need rebuilding. He has Expo Go; whether he has a computer is unknown.
+
+## iPhone rules learned the hard way
+
+- `apple-mobile-web-app-status-bar-style` stays `default`. `black-translucent` blurs the header and leaves a gap under the tabs on iOS 26+. This tag is saved with the icon, so changing it means deleting and re-adding the app. Avoid that.
+- `#tp`, the opaque strip at the very top, stops iOS blurring the header. Keep it fixed, full width and opaque.
+- His screen: 402 x 874 pt, of which the app gets about 812 below the status bar.
+- The Home Screen app and Safari keep separate logs. Deleting the icon can delete the log: always tell him to save a backup first.
+- Screen heights under 840 use the compact layout (`.sm` styles).
+
+## Data
+
+localStorage key `workout-tracker-v1`, a map of documents. Never rename the key or drop old fields: his only copy is on the phone.
+
+- `app/settings`: `{start, name, goal, testWeeks, ex:[{id,name,color,goal,pct,sets,start?,sec?,off?}], won:{weekSunday:1}, cel, ease}`
+- `log/YYYY-MM`: `{days:{"YYYY-MM-DD":{s:{exerciseId:[reps]}, m:{exerciseId:max}, x:[exercises that day], type:"train"|"max"|"rest"}}}`
+- A week is identified by its Sunday. `sec` marks timed exercises, in seconds.
+
+## Next
+
+1. Fix whatever he finds while using it.
+2. Progress tab: ask what he most wants to see, then design it.
+3. Native version, later.

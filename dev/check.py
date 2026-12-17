@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Builds the app, then tests it in a phone-sized browser using made-up history.
+Run: python3 dev/check.py    (needs: pip install playwright pillow && playwright install chromium)
+Screenshots go to dev/shots/all.png (not committed): look at it after any visual change."""
+import datetime as dt, functools, http.server, json, pathlib, subprocess, sys, threading
+from playwright.sync_api import sync_playwright
+from PIL import Image
+dev = pathlib.Path(__file__).resolve().parent; shots = dev / 'shots'; shots.mkdir(exist_ok=True)
+subprocess.run([sys.executable, dev / 'build.py'], check=True)
+
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(dev.parent)))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f'http://127.0.0.1:{srv.server_port}/'
+KEY = 'workout-tracker-v1'
+
+ex = lambda i, n, c, g: dict(id=i, name=n, color=c, goal=g, pct=80, sets=3)
+SEED = {'app/settings': {'ex': [ex('pushups', 'Push-ups', 'red', 50), ex('pullups', 'Pull-ups', 'blue', 20), ex('curls', 'Curls', 'purple', 25)],
+                         'goal': 2, 'name': 'Sam', 'plan': [], 'start': '2030-04-01', 'testWeeks': 4, 'won': {}},
+        'log/2030-04': {'days': {'2030-04-07': {'type': 'max', 's': {}, 'm': {'pushups': 20, 'pullups': 5, 'curls': 10}},
+                                 '2030-04-09': {'type': 'train', 's': {'pushups': [16, 16, 16], 'pullups': [4, 4]}, 'm': {}}}}}
+WED = dt.datetime(2030, 4, 17, 18, tzinfo=dt.timezone.utc)   # a Wednesday, 1 pm in Chicago
+fails = []; pics = []
+def ok(name, cond, extra=''):
+    print('ok  ' if cond else 'FAIL', name, '' if cond else extra)
+    if not cond: fails.append(name)
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    def page(seed=SEED, w=402, hh=812, real_clock=False):
+        c = b.new_context(viewport={'width': w, 'height': hh}, timezone_id='America/Chicago', accept_downloads=True)
+        g = c.new_page(); g.set_default_timeout(6000); g.errs = []
+        g.on('pageerror', lambda e: g.errs.append(str(e)[:300]))
+        if not real_clock: g.clock.install(time=WED)
+        if seed: g.add_init_script(f"if(!localStorage.getItem('{KEY}'))localStorage.setItem('{KEY}',{json.dumps(json.dumps(seed))})")
+        g.goto(URL); g.evaluate("document.documentElement.style.setProperty('--sb','34px')")
+        g.tick = (lambda ms: g.wait_for_timeout(ms)) if real_clock else (lambda ms: (g.clock.run_for(ms), g.wait_for_timeout(60)))
+        g.tick(900); return g
+    def shot(g, name):
+        g.tick(500); f = shots / f'{name}.png'; g.screenshot(path=str(f)); pics.append(f)
+    db = lambda g: json.loads(g.evaluate(f"localStorage.getItem('{KEY}')"))
+    day = lambda g, d: db(g)['log/' + d[:7]]['days'][d]
+    log = lambda g: g.locator('button:has-text("Log set"):visible')
+    streak = lambda g: ' '.join(g.locator('.stk,.chip').first.inner_text().split())
+    over = lambda g: g.evaluate("(()=>{const m=document.querySelector('.mid');return m.scrollHeight-m.clientHeight})()")
+    inside = lambda g: g.evaluate("(()=>{const n=document.querySelector('nav').getBoundingClientRect();return n.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()")
+
+    # a training day
+    g = page(); shot(g, '1 training')
+    ok('three exercises fit without scrolling', g.locator('.card').count() == 3 and over(g) <= 0, over(g))
+    ok('targets are 80% of the last max', [g.input_value('#r-' + i) for i in ('pushups', 'pullups', 'curls')] == ['16', '4', '8'])
+    ok('streak shows sessions toward the goal', '0/2' in streak(g).replace(' ', ''), streak(g))
+    log(g).first.click(); g.tick(200)
+    ok('logging a set saves it', day(g, '2030-04-17')['s']['pushups'] == [16])
+    g.click('[aria-label="Set 1, 16, change it"]'); g.click('[aria-label="More"]'); g.click('text=Save'); g.tick(200)
+    ok('a logged set can be fixed', day(g, '2030-04-17')['s']['pushups'] == [17])
+    q = g.locator('h2:text-is("Curls")').bounding_box(); x, y = q['x'] + 120, q['y'] + 10
+    g.mouse.move(x, y); g.mouse.down(); [g.mouse.move(x - 15 * i, y) for i in range(1, 18)]; g.mouse.up(); g.tick(700)
+    ok('swiping left removes an exercise for the day', g.locator('h2:text-is("Curls")').count() == 0)
+    g.click('text=Undo'); g.tick(300); ok('undo brings it back', g.locator('h2:text-is("Curls")').count() == 1)
+    def finish():
+        for _ in range(12):
+            if not log(g).count(): break
+            log(g).first.click(); g.tick(80)
+        g.tick(3000)
+    finish(); shot(g, '2 workout done'); ok('finishing celebrates', g.locator('text=Workout done!').count() == 1)
+    g.click('text=Continue'); g.tick(300)
+    g.locator('.week button').nth(1).click(); g.tick(300); finish(); shot(g, '3 week complete')
+    ok('reaching the weekly goal celebrates', g.locator('text=Week complete!').count() == 1)
+    g.click('text=Continue'); g.tick(300); before = streak(g); ok('streak is 1 week', '1' in before, before)
+    g.locator('.stk,.chip').first.click(); g.tick(300); shot(g, '4 streak'); g.click('[aria-label="Raise goal"]'); g.tick(200); g.click('text=Keep going'); g.tick(300)
+    ok('raising the goal never takes a week away', streak(g) == before, streak(g))
+    for t in ('Progress', 'History', 'You'):
+        g.click(f'nav >> text={t}'); shot(g, '5 ' + t); ok(t + ' fits the screen', inside(g))
+    ok('no errors while training', not g.errs, g.errs)
+
+    # max test day, set by hand
+    g = page(); g.click('[aria-label="Change this day"]'); g.tick(300); g.locator('.it >> text=Max test').click(); g.tick(300); shot(g, '6 max test')
+    ok('max test buttons stay inside their cards', g.evaluate("[...document.querySelectorAll('.card')].every(c=>c.getBoundingClientRect().bottom-c.querySelector('.wb').getBoundingClientRect().bottom>=8)"))
+    g.fill('#r-pushups', '25'); g.locator('#r-pushups').blur()
+    for _ in range(3): g.locator('button:text-is("Save max")').first.click(); g.tick(100)
+    g.tick(3000); shot(g, '7 new max'); ok('a new max celebrates', g.locator('text=New max!').count() == 1)
+    ok('the max is saved', day(g, '2030-04-17')['m']['pushups'] == 25 and not g.errs, g.errs)
+
+    # sizes and first open
+    for w, hh in ((360, 640), (375, 667), (440, 894), (1000, 700)):
+        g = page(None if w == 360 else SEED, w, hh); shot(g, f'8 {w}'); ok(f'fits {w}x{hh}', inside(g) and not g.errs, g.errs)
+
+    # backup, restore, offline (service worker needs the real clock)
+    g = page(None, real_clock=True); g.click('nav >> text=You'); good = shots / 'workout-backup.json'; bad = shots / 'bad.json'
+    good.write_text(json.dumps({'app': 'workout-tracker', 'v': 1, 'docs': SEED})); bad.write_text('{}')
+    g.set_input_files('#rst', str(bad)); g.tick(300); ok('a wrong file is refused', g.locator('text=That isn’t a workout backup').count() == 1); g.click('text=OK')
+    g.set_input_files('#rst', str(good)); g.tick(300); g.click('[role=dialog] >> text=Restore'); g.tick(1500)
+    ok('a backup restores', db(g) == SEED)
+    with g.expect_download() as d: g.click('nav >> text=You'); g.click('button:has-text("Save a backup")')
+    ok('a backup saves everything', json.loads(pathlib.Path(d.value.path()).read_text())['docs'] == SEED)
+    g.evaluate('navigator.serviceWorker.ready.then(()=>1)'); g.context.set_offline(True); g.reload(); g.tick(3500)
+    ok('opens with no signal', g.locator('nav').count() == 1 and db(g) == SEED and not g.errs, g.errs)
+    b.close()
+
+W, H = 300, 606; sheet = Image.new('RGB', (W * 7, H * ((len(pics) + 6) // 7)), 'gray')
+for i, f in enumerate(pics):
+    im = Image.open(f).convert('RGB'); im.thumbnail((W - 6, H - 6)); sheet.paste(im, (W * (i % 7), H * (i // 7)))
+sheet.save(shots / 'all.png')
+print('\nALL PASSED' if not fails else f'\n{len(fails)} FAILED: ' + ', '.join(fails)); sys.exit(bool(fails))
