@@ -56,6 +56,7 @@ with sync_playwright() as p:
     ok('targets are 80% of the last max', [g.input_value('#r-' + i) for i in ('pushups', 'pullups', 'curls')] == ['16', '4', '8'])
     ok('streak shows sessions toward the goal', '0 of 2' in streak(g), streak(g))
     ok('Today has no title row or streak, only the week', g.locator('header .ttl').count() == 0 and g.locator('.chip,.stk').count() == 0 and g.locator('header .week').count() == 1)
+    ok('no divider between the week and the cards', g.evaluate("(()=>{const h=getComputedStyle(document.querySelector('header'));return h.borderBottomWidth==='0px'&&h.backgroundColor===getComputedStyle(document.body).backgroundColor})()"))
     ok('3 exercises keep the big cards', g.locator('.card').count() == 3 and g.locator('.card.one').count() == 0)
     ok('cards show no last session', 'Last' not in g.locator('.card').first.inner_text(), g.locator('.card').first.inner_text())
     log(g).first.click(); g.tick(200)
