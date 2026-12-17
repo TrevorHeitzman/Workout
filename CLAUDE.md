@@ -38,7 +38,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 **Look**
 - Dark, a sister app to Kakehashi (his WaniKani app): gradient cards and friendly original characters (kettlebell, sloth, octopus, frog and others).
 - Today page is the simple version: one card per exercise. He turned down the busier "polished" one.
-- He picked this exact Today layout from the mockups (16 Dec) and wants it kept while features are added: title with the day type beside it, weekday row below with the streak as a small tile at its end (changed 17 Dec: he wanted the top shorter), tall cards with a large character, then Add exercise and the tabs. New features must fit into it, not change it.
+- He picked this exact Today layout from the mockups (16 Dec) and wants it kept while features are added: title with the day type beside it and a small streak pill ("0 of 2") at top right, all on one line, weekday row below (changed 17 Dec: he wanted the top shorter, streak kept at top right), tall cards with a large character, then Add exercise and the tabs. New features must fit into it, not change it.
 - Max test days use the same cards. There is no banner; the line under "Today" explains the test.
 - His three main exercises (push-ups, pull-ups, curls) must fit on screen without scrolling.
 
