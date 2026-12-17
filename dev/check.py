@@ -27,8 +27,8 @@ def ok(name, cond, extra=''):
     if not cond: fails.append(name)
 
 with sync_playwright() as p:
-    ex = '/opt/pw-browsers/chromium'
-    b = p.chromium.launch(executable_path=ex) if os.path.exists(ex) else p.chromium.launch()
+    cx = '/opt/pw-browsers/chromium'
+    b = p.chromium.launch(executable_path=cx) if os.path.exists(cx) else p.chromium.launch()
     def page(seed=SEED, w=402, hh=812, real_clock=False):
         c = b.new_context(viewport={'width': w, 'height': hh}, timezone_id='America/Chicago', accept_downloads=True)
         g = c.new_page(); g.set_default_timeout(6000); g.errs = []
@@ -56,6 +56,7 @@ with sync_playwright() as p:
     ok('day line sits beside Today', d['x'] > t['x'] + t['width'] and abs(d['y'] - t['y']) < 12, (t, d))
     c = g.locator('header .chip').bounding_box()
     ok('streak is a small pill at the top right, on the title line', g.locator('.stk').count() == 0 and c and c['height'] <= 36 and c['x'] + c['width'] > 380 and abs(c['y'] - t['y']) < 12, c)
+    ok('3 exercises keep the big cards', g.locator('.card').count() == 3 and g.locator('.card.one').count() == 0)
     ok('cards show no last session', 'Last' not in g.locator('.card').first.inner_text(), g.locator('.card').first.inner_text())
     log(g).first.click(); g.tick(200)
     ok('logging a set saves it', day(g, '2030-04-17')['s']['pushups'] == [16])
@@ -80,6 +81,16 @@ with sync_playwright() as p:
     for t in ('Progress', 'History', 'You'):
         g.click(f'nav >> text={t}'); shot(g, '5 ' + t); ok(t + ' fits the screen', inside(g))
     ok('no errors while training', not g.errs, g.errs)
+
+    # more than 3 exercises: every card turns into one line so all fit
+    S5 = json.loads(json.dumps(SEED)); S5['app/settings']['ex'] += [ex('squats', 'Squats', 'green', 60), ex('dips', 'Dips', 'gold', 30)]
+    g = page(S5); shot(g, '1c five exercises')
+    ok('5 exercises use one-line cards', g.locator('.card.one').count() == 5)
+    ok('5 exercises fit without scrolling', over(g) <= 0, over(g))
+    ok('one-line log buttons are easy to tap', all(min(x['width'], x['height']) >= 44 for x in (g.locator('.card.one .wb').nth(i).bounding_box() for i in range(5))))
+    log(g).nth(3).click(); g.tick(200)
+    ok('logging from a one-line card saves it', len(day(g, '2030-04-17')['s'].get('squats', [])) == 1, day(g, '2030-04-17'))
+    ok('no errors with one-line cards', not g.errs, g.errs)
 
     # max test day, set by hand
     g = page(); g.click('[aria-label="Change this day"]'); g.tick(300); g.locator('.it >> text=Max test').click(); g.tick(300); shot(g, '6 max test')
