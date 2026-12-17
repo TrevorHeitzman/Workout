@@ -38,7 +38,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 **Look**
 - Dark, a sister app to Kakehashi (his WaniKani app): gradient cards and friendly original characters (kettlebell, sloth, octopus, frog and others).
 - Today page is the simple version: one card per exercise. He turned down the busier "polished" one.
-- He picked this exact Today layout from the mockups (16 Dec) and wants it kept while features are added: no title row: the weekday row is the top of the page (17 Dec: he had the title, day line and streak removed entirely; hold a day to change its type, tap today's date to go back to today), tall cards with a large character, then Add exercise and the tabs. New features must fit into it, not change it.
+- He picked this exact Today layout from the mockups (16 Dec) and wants it kept while features are added: no title row: the weekday row is the top of the page (17 Dec: he had the title, day line and streak removed entirely; hold a day to change its type, tap today's date to go back to today), tall cards with a large character, then the tabs. New features must fit into it, not change it.
 - With more than 3 exercises on a day, every card switches to one line (small character, name and target, small − / +, round ✓ to log) so all fit without scrolling. 3 or fewer keep the big cards. He chose this over "big card for the current exercise" (17 Dec), possibly for now.
 - Max test days use the same cards, with no banner ("Beat your X" on each card).
 - His three main exercises (push-ups, pull-ups, curls) must fit on screen without scrolling.
@@ -48,7 +48,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - Target = 80% of the last max, rounded. Any day can be a training day.
 - Max test every 4 weeks, on a Sunday, or any day he sets. One big set each.
 - Cards show no last-session info (he had it removed 17 Dec). "Ease me in" offers sets at 75% of target after a long break, until the next max test.
-- Add exercise is always visible on Today: just today, or every workout.
+- Add exercise is always visible on Today: just today, or every workout. Since 17 Dec it is a round white + floating above the tabs on the right (he picked it over a dashed card, a + in the week row and a small pill). While the rest timer or a message bar shows, that bar's own + takes its place.
 - Swipe left removes an exercise for that day only, with Undo and a "Bring back" link.
 
 **Streaks**
