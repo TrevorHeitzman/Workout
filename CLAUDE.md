@@ -47,7 +47,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - Every exercise every training day. Three sets each is our default; he has not confirmed the number.
 - Target = 80% of the last max, rounded. Any day can be a training day.
 - Max test every 4 weeks, on a Sunday, or any day he sets. One big set each.
-- Cards show no last-session info (he had it removed 17 Dec). Tapping a card (not its buttons) opens its details instead: last max, best set, total reps, sessions, today's sets, past sessions (with max tests) and the next max test. Weights aren't tracked yet, so none are shown.
+- Cards show no last-session info (he had it removed 17 Dec). A details screen (Sheets, `sheet:'ex'`; `tap()` opens it) is built but switched off 17 Dec at his request ("for now"): tapping a card does nothing. It shows: last max, best set, total reps, sessions, today's sets, past sessions (with max tests) and the next max test. Weights aren't tracked yet, so none are shown.
 - No rest timer after a set (removed 17 Dec, "for now"). Undo still shows at the bottom after logging.
 - "Ease me in" offers sets at 75% of target after a long break, until the next max test.
 - Add exercise is always visible on Today: just today, or every workout. Since 17 Dec it is a round white + floating above the tabs on the right (he picked it over a dashed card, a + in the week row and a small pill). While a message bar shows (Undo, Ease me in), that bar's own + takes its place.
