@@ -38,7 +38,7 @@ with sync_playwright() as p:
         g.tick = (lambda ms: g.wait_for_timeout(ms)) if real_clock else (lambda ms: (g.clock.run_for(ms), g.wait_for_timeout(60)))
         g.tick(900); return g
     def shot(g, name):
-        g.tick(500); f = shots / f'{name}.png'; g.screenshot(path=str(f)); pics.append(f)
+        g.tick(500); g.wait_for_timeout(400); f = shots / f'{name}.png'; g.screenshot(path=str(f)); pics.append(f)
     db = lambda g: json.loads(g.evaluate(f"localStorage.getItem('{KEY}')"))
     day = lambda g, d: db(g)['log/' + d[:7]]['days'][d]
     log = lambda g: g.locator('button:has-text("Log set"):visible')
@@ -50,7 +50,9 @@ with sync_playwright() as p:
     g = page(); shot(g, '1 training')
     ok('three exercises fit without scrolling', g.locator('.card').count() == 3 and over(g) <= 0, over(g))
     ok('targets are 80% of the last max', [g.input_value('#r-' + i) for i in ('pushups', 'pullups', 'curls')] == ['16', '4', '8'])
-    ok('streak shows sessions toward the goal', '0/2' in streak(g).replace(' ', ''), streak(g))
+    ok('streak shows sessions toward the goal', '0 of 2' in streak(g), streak(g))
+    ok('streak sits beside Today, as in the look he chose', g.locator('header .chip').count() == 1 and g.locator('.stk').count() == 0)
+    ok('last time is still shown', 'Last 3 × 16' in g.locator('.card').first.inner_text(), g.locator('.card').first.inner_text())
     log(g).first.click(); g.tick(200)
     ok('logging a set saves it', day(g, '2030-04-17')['s']['pushups'] == [16])
     g.click('[aria-label="Set 1, 16, change it"]'); g.click('[aria-label="More"]'); g.click('text=Save'); g.tick(200)
@@ -77,6 +79,7 @@ with sync_playwright() as p:
 
     # max test day, set by hand
     g = page(); g.click('[aria-label="Change this day"]'); g.tick(300); g.locator('.it >> text=Max test').click(); g.tick(300); shot(g, '6 max test')
+    ok('max tests fit without scrolling', over(g) <= 0, over(g))
     ok('max test buttons stay inside their cards', g.evaluate("[...document.querySelectorAll('.card')].every(c=>c.getBoundingClientRect().bottom-c.querySelector('.wb').getBoundingClientRect().bottom>=8)"))
     g.fill('#r-pushups', '25'); g.locator('#r-pushups').blur()
     for _ in range(3): g.locator('button:text-is("Save max")').first.click(); g.tick(100)

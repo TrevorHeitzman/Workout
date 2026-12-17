@@ -38,14 +38,15 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 **Look**
 - Dark, a sister app to Kakehashi (his WaniKani app): gradient cards and friendly original characters (kettlebell, sloth, octopus, frog and others).
 - Today page is the simple version: one card per exercise. He turned down the busier "polished" one.
-- Weekday row at the top (Monday to Sunday), with the streak at the end of the row.
+- He picked this exact Today layout from the mockups (16 Dec) and wants it kept while features are added: title and day type at top left, streak pill ("0 of 2") at top right, weekday row below, tall cards with a large character, then Add exercise and the tabs. New features must fit into it, not change it.
+- Max test days use the same cards. There is no banner; the line under "Today" explains the test.
 - His three main exercises (push-ups, pull-ups, curls) must fit on screen without scrolling.
 
 **Training**
 - Every exercise every training day. Three sets each is our default; he has not confirmed the number.
 - Target = 80% of the last max, rounded. Any day can be a training day.
 - Max test every 4 weeks, on a Sunday, or any day he sets. One big set each.
-- "Last time" line on each card. "Ease me in" offers sets at 75% of target after a long break, until the next max test.
+- Each card shows last time's sets in small text beside the target. "Ease me in" offers sets at 75% of target after a long break, until the next max test.
 - Add exercise is always visible on Today: just today, or every workout.
 - Swipe left removes an exercise for that day only, with Undo and a "Bring back" link.
 
@@ -65,7 +66,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - `#tp`, the opaque strip at the very top, stops iOS blurring the header. Keep it fixed, full width and opaque.
 - His screen: 402 x 874 pt, of which the app gets about 812 below the status bar.
 - The Home Screen app and Safari keep separate logs. Deleting the icon can delete the log: always tell him to save a backup first.
-- Screen heights under 840 use the compact layout (`.sm` styles).
+- Screen heights under 800 use the compact layout (`.sm` styles, streak at the end of the week row). His phone uses the full layout: keep it that way, there are only a few spare points.
 
 ## Data
 
