@@ -2,7 +2,7 @@
 """Builds the app, then tests it in a phone-sized browser using made-up history.
 Run: python3 dev/check.py    (needs: pip install playwright pillow && playwright install chromium)
 Screenshots go to dev/shots/all.png (not committed): look at it after any visual change."""
-import datetime as dt, functools, http.server, json, pathlib, subprocess, sys, threading
+import datetime as dt, os, functools, http.server, json, pathlib, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 from PIL import Image
 dev = pathlib.Path(__file__).resolve().parent; shots = dev / 'shots'; shots.mkdir(exist_ok=True)
@@ -27,7 +27,8 @@ def ok(name, cond, extra=''):
     if not cond: fails.append(name)
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    ex = '/opt/pw-browsers/chromium'
+    b = p.chromium.launch(executable_path=ex) if os.path.exists(ex) else p.chromium.launch()
     def page(seed=SEED, w=402, hh=812, real_clock=False):
         c = b.new_context(viewport={'width': w, 'height': hh}, timezone_id='America/Chicago', accept_downloads=True)
         g = c.new_page(); g.set_default_timeout(6000); g.errs = []
@@ -50,9 +51,11 @@ with sync_playwright() as p:
     g = page(); shot(g, '1 training')
     ok('three exercises fit without scrolling', g.locator('.card').count() == 3 and over(g) <= 0, over(g))
     ok('targets are 80% of the last max', [g.input_value('#r-' + i) for i in ('pushups', 'pullups', 'curls')] == ['16', '4', '8'])
-    ok('streak shows sessions toward the goal', '0 of 2' in streak(g), streak(g))
-    ok('streak sits beside Today, as in the look he chose', g.locator('header .chip').count() == 1 and g.locator('.stk').count() == 0)
-    ok('last time is still shown', 'Last 3 × 16' in g.locator('.card').first.inner_text(), g.locator('.card').first.inner_text())
+    ok('streak shows sessions toward the goal', '0/2' in streak(g).replace(' ', ''), streak(g))
+    t, d = g.locator('.ttl h1').bounding_box(), g.locator('.ttl div').bounding_box()
+    ok('day line sits beside Today', d['x'] > t['x'] + t['width'] and abs(d['y'] - t['y']) < 12, (t, d))
+    ok('streak is a small tile at the end of the week row', g.locator('.week .stk').count() == 1 and g.locator('.chip').count() == 0)
+    ok('cards show no last session', 'Last' not in g.locator('.card').first.inner_text(), g.locator('.card').first.inner_text())
     log(g).first.click(); g.tick(200)
     ok('logging a set saves it', day(g, '2030-04-17')['s']['pushups'] == [16])
     g.click('[aria-label="Set 1, 16, change it"]'); g.click('[aria-label="More"]'); g.click('text=Save'); g.tick(200)
