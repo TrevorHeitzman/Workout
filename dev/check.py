@@ -43,7 +43,10 @@ with sync_playwright() as p:
     db = lambda g: json.loads(g.evaluate(f"localStorage.getItem('{KEY}')"))
     day = lambda g, d: db(g)['log/' + d[:7]]['days'][d]
     log = lambda g: g.locator('button:has-text("Log set"):visible')
-    streak = lambda g: ' '.join(g.locator('.stk,.chip').first.inner_text().split())
+    def streak(g):   # the streak lives on the You tab now
+        g.click('nav >> text=You'); g.tick(200); t = ' '.join(g.locator('#streak').inner_text().split()); g.click('nav >> text=Today'); g.tick(200); return t
+    def hold(g, loc):
+        b = loc.bounding_box(); g.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); g.mouse.down(); g.tick(700); g.mouse.up(); g.tick(300)
     over = lambda g: g.evaluate("(()=>{const m=document.querySelector('.mid');return m.scrollHeight-m.clientHeight})()")
     inside = lambda g: g.evaluate("(()=>{const n=document.querySelector('nav').getBoundingClientRect();return n.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()")
 
@@ -52,10 +55,7 @@ with sync_playwright() as p:
     ok('three exercises fit without scrolling', g.locator('.card').count() == 3 and over(g) <= 0, over(g))
     ok('targets are 80% of the last max', [g.input_value('#r-' + i) for i in ('pushups', 'pullups', 'curls')] == ['16', '4', '8'])
     ok('streak shows sessions toward the goal', '0 of 2' in streak(g), streak(g))
-    t, d = g.locator('.ttl h1').bounding_box(), g.locator('.ttl div').bounding_box()
-    ok('day line sits beside Today', d['x'] > t['x'] + t['width'] and abs(d['y'] - t['y']) < 12, (t, d))
-    c = g.locator('header .chip').bounding_box()
-    ok('streak is a small pill at the top right, on the title line', g.locator('.stk').count() == 0 and c and c['height'] <= 36 and c['x'] + c['width'] > 380 and abs(c['y'] - t['y']) < 12, c)
+    ok('Today has no title row or streak, only the week', g.locator('header .ttl').count() == 0 and g.locator('.chip,.stk').count() == 0 and g.locator('header .week').count() == 1)
     ok('3 exercises keep the big cards', g.locator('.card').count() == 3 and g.locator('.card.one').count() == 0)
     ok('cards show no last session', 'Last' not in g.locator('.card').first.inner_text(), g.locator('.card').first.inner_text())
     log(g).first.click(); g.tick(200)
@@ -76,7 +76,7 @@ with sync_playwright() as p:
     g.locator('.week button').nth(1).click(); g.tick(300); finish(); shot(g, '3 week complete')
     ok('reaching the weekly goal celebrates', g.locator('text=Week complete!').count() == 1)
     g.click('text=Continue'); g.tick(300); before = streak(g); ok('streak is 1 week', '1' in before, before)
-    g.locator('.stk,.chip').first.click(); g.tick(300); shot(g, '4 streak'); g.click('[aria-label="Raise goal"]'); g.tick(200); g.click('text=Keep going'); g.tick(300)
+    g.click('nav >> text=You'); g.click('#streak'); g.tick(300); shot(g, '4 streak'); g.click('[role=dialog] [aria-label="Raise goal"]'); g.tick(200); g.click('text=Keep going'); g.tick(300)
     ok('raising the goal never takes a week away', streak(g) == before, streak(g))
     for t in ('Progress', 'History', 'You'):
         g.click(f'nav >> text={t}'); shot(g, '5 ' + t); ok(t + ' fits the screen', inside(g))
@@ -93,7 +93,7 @@ with sync_playwright() as p:
     ok('no errors with one-line cards', not g.errs, g.errs)
 
     # max test day, set by hand
-    g = page(); g.click('[aria-label="Change this day"]'); g.tick(300); g.locator('.it >> text=Max test').click(); g.tick(300); shot(g, '6 max test')
+    g = page(); hold(g, g.locator('.week button.now')); g.tick(300); g.locator('.it >> text=Max test').click(); g.tick(300); shot(g, '6 max test')
     ok('max tests fit without scrolling', over(g) <= 0, over(g))
     ok('max test buttons stay inside their cards', g.evaluate("[...document.querySelectorAll('.card')].every(c=>c.getBoundingClientRect().bottom-c.querySelector('.wb').getBoundingClientRect().bottom>=8)"))
     g.fill('#r-pushups', '25'); g.locator('#r-pushups').blur()

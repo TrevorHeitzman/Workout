@@ -38,9 +38,9 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 **Look**
 - Dark, a sister app to Kakehashi (his WaniKani app): gradient cards and friendly original characters (kettlebell, sloth, octopus, frog and others).
 - Today page is the simple version: one card per exercise. He turned down the busier "polished" one.
-- He picked this exact Today layout from the mockups (16 Dec) and wants it kept while features are added: title with the day type beside it and a small streak pill ("0 of 2") at top right, all on one line, weekday row below (changed 17 Dec: he wanted the top shorter, streak kept at top right), tall cards with a large character, then Add exercise and the tabs. New features must fit into it, not change it.
+- He picked this exact Today layout from the mockups (16 Dec) and wants it kept while features are added: no title row: the weekday row is the top of the page (17 Dec: he had the title, day line and streak removed entirely; hold a day to change its type, tap today's date to go back to today), tall cards with a large character, then Add exercise and the tabs. New features must fit into it, not change it.
 - With more than 3 exercises on a day, every card switches to one line (small character, name and target, small − / +, round ✓ to log) so all fit without scrolling. 3 or fewer keep the big cards. He chose this over "big card for the current exercise" (17 Dec), possibly for now.
-- Max test days use the same cards. There is no banner; the line under "Today" explains the test.
+- Max test days use the same cards, with no banner ("Beat your X" on each card).
 - His three main exercises (push-ups, pull-ups, curls) must fit on screen without scrolling.
 
 **Training**
@@ -52,6 +52,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - Swipe left removes an exercise for that day only, with Undo and a "Bring back" link.
 
 **Streaks**
+- Shown on the You tab (a row that opens the streak screen) and in the celebrations, not on Today.
 - Counted in weeks, not days. His goal is 2 sessions a week.
 - A session counts after at least one set of every exercise planned that day. Removed exercises don't count against it.
 - Changing the goal must never punish him: past weeks and a finished week stay won.
@@ -67,7 +68,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - `#tp`, the opaque strip at the very top, stops iOS blurring the header. Keep it fixed, full width and opaque.
 - His screen: 402 x 874 pt, of which the app gets about 812 below the status bar.
 - The Home Screen app and Safari keep separate logs. Deleting the icon can delete the log: always tell him to save a backup first.
-- Screen heights under 800 use the compact layout (`.sm` styles). His phone uses the full layout: keep it that way, there are only a few spare points. Every phone, both layouts, uses the short header (`.ch`).
+- Screen heights under 800 use the compact layout (`.sm` styles). His phone uses the full layout: keep it that way, there are only a few spare points. Every phone, both layouts, uses the short header (`.ch`); Today's header holds only the week (`header.hw`).
 
 ## Data
 
