@@ -104,7 +104,11 @@ with sync_playwright() as p:
     ok('while editing, a + sits after the set bars, centered on them', abs((ad['y'] + ad['height'] / 2) - (sb['y'] + sb['height'] / 2)) < 1 and ad['x'] > pc.locator('.segs span').nth(2).bounding_box()['x'], (ad, sb))
     pc.locator('.ad').click(); g.tick(100)
     ok('the + adds a set for that day', day(g, '2030-04-17')['n']['pushups'] == 4 and pc.locator('.segs span').count() == 4, day(g, '2030-04-17').get('n'))
-    for _ in range(6): pc.locator('.ad').click(); g.tick(100)
+    for _ in range(3): pc.locator('.ad').click(); g.tick(100)
+    w0, w1 = [pc.locator('.segs').nth(i).locator('span').first.bounding_box()['width'] for i in (0, 1)]
+    ww0, ww1 = [pc.locator('.wts').nth(i).locator('button').first.bounding_box()['width'] for i in (0, 1)]
+    ok('with 7 sets, the bars in the second row are the same size as the first row', abs(w0 - w1) < .5 and abs(ww0 - ww1) < .5, (w0, w1, ww0, ww1))
+    for _ in range(3): pc.locator('.ad').click(); g.tick(100)
     rows = pc.locator('.segs')
     ok('10 sets is the most: they wrap into a second row of 5 and the + goes away', day(g, '2030-04-17')['n']['pushups'] == 10 and rows.count() == 2 and rows.nth(1).locator('[data-si]').count() == 5 and rows.nth(1).bounding_box()['y'] > rows.nth(0).bounding_box()['y'] + 20 and pc.locator('.ad').count() == 0, (day(g, '2030-04-17').get('n'), rows.count()))
     ok('the card grows to fit the second row', pc.bounding_box()['height'] > 130, pc.bounding_box())
