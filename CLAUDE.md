@@ -38,8 +38,8 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 **Look**
 - Dark, a sister app to Kakehashi (his WaniKani app): gradient cards and friendly original characters (kettlebell, sloth, octopus, frog and others).
 - Today page is the simple version: one card per exercise. He turned down the busier "polished" one.
-- He picked this exact Today layout from the mockups (16 Dec) and wants it kept while features are added: no title row: the weekday row is the top of the page (17 Dec: he had the title, day line and streak removed entirely; hold a day to change its type, tap today's date to go back to today), tall cards with a large character, then the tabs. New features must fit into it, not change it.
-- With more than 3 exercises on a day, every card switches to one line (small character, name and target, small − / +, round ✓ to log) so all fit without scrolling. 3 or fewer keep the big cards. He chose this over "big card for the current exercise" (17 Dec), possibly for now.
+- He picked this exact Today layout from the mockups (16 Dec) and wants it kept while features are added: no title row: the weekday row is the top of the page (17 Dec: he had the title, day line and streak removed entirely; hold a day to change its type, tap today's date to go back to today), then the cards, then the tabs. New features must fit into it, not change it.
+- Cards are always the small one-line tiles (small character, name and target, small − / +, round ✓ to log), whatever the number of exercises (18 Dec, "for now"). Before that, the tall cards with a large character were used for 3 or fewer; that code is still there (`Card(s,e,one)`).
 - Max test days use the same cards, with no banner ("Beat your X" on each card).
 - His three main exercises (push-ups, pull-ups, curls) must fit on screen without scrolling.
 

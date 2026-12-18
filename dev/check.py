@@ -60,7 +60,7 @@ with sync_playwright() as p:
     f = g.locator('.fab').bounding_box(); n = g.locator('nav').bounding_box()
     ok('Add exercise is a round floating button above the tabs, on the right', f and f['width'] >= 56 and f['y'] + f['height'] <= n['y'] and f['x'] + f['width'] > 370 and g.locator('.add').count() == 0, (f, n))
     g.click('[aria-label="Add exercise"]'); g.tick(300); ok('the floating button opens Add exercise', g.locator('[role=dialog]').count() == 1); g.keyboard.press('Escape'); g.goto(URL); g.tick(900)
-    ok('3 exercises keep the big cards', g.locator('.card').count() == 3 and g.locator('.card.one').count() == 0)
+    ok('3 exercises use the small one-line cards too', g.locator('.card.one').count() == 3)
     ok('cards show no last session', 'Last' not in g.locator('.card').first.inner_text(), g.locator('.card').first.inner_text())
     log(g).first.click(); g.tick(200)
     ok('logging a set saves it', day(g, '2030-04-17')['s']['pushups'] == [16])
@@ -106,7 +106,7 @@ with sync_playwright() as p:
     ok('max tests fit without scrolling', over(g) <= 0, over(g))
     ok('max test buttons stay inside their cards', g.evaluate("[...document.querySelectorAll('.card')].every(c=>c.getBoundingClientRect().bottom-c.querySelector('.wb').getBoundingClientRect().bottom>=8)"))
     g.fill('#r-pushups', '25'); g.locator('#r-pushups').blur()
-    for _ in range(3): g.locator('button:text-is("Save max")').first.click(); g.tick(100)
+    for _ in range(3): g.locator('button:has-text("Save max")').first.click(); g.tick(100)
     g.tick(3000); shot(g, '7 new max'); ok('a new max celebrates', g.locator('text=New max!').count() == 1)
     ok('the max is saved', day(g, '2030-04-17')['m']['pushups'] == 25 and not g.errs, g.errs)
 
