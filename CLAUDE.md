@@ -48,16 +48,19 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - Target = 80% of the last max, rounded. Any day can be a training day.
 - Max test every 4 weeks, on a Sunday, or any day he sets. One big set each.
 - Cards show no last-session info (he had it removed 17 Dec). A details screen (Sheets, `sheet:'ex'`; `tap()` opens it) is built but switched off 17 Dec at his request ("for now"): tapping a card does nothing. It shows: last max, best set, total reps, sessions, today's sets, past sessions (with max tests) and the next max test. Weights aren't tracked yet, so none are shown.
-- No rest timer after a set (removed 17 Dec, "for now"). Undo still shows at the bottom after logging: since 19 Dec a round dark icon button (curved arrow, no text) on the left, level with the +, same shadow. Message bars use the same arrow icon for their undo.
+- No rest timer after a set (removed 17 Dec, "for now"). Undo still shows at the bottom after logging: since 19 Dec a round dark icon button (curved arrow, no text) on the left, level with the +, same shadow. The same button undoes a swipe-remove, a reset or "Ease me in".
 - "Ease me in" offers sets at 75% of target after a long break, until the next max test.
 - Add exercise is always visible on Today: just today, or every workout. Since 17 Dec it is a round white + floating above the tabs on the right (he picked it over a dashed card, a + in the week row and a small pill), with a medium drop shadow, also on the undo and Today buttons (19 Dec: he turned down a dark ring, found a heavy glow too much, then a light one too little). It is the same button in the same spot in every state (19 Dec): while a message bar shows (Undo, Ease me in), the bar ends short of it.
-- On any day other than today, a "↶ Today" pill shows centred above the tabs (level with the +) and jumps back to today (19 Dec).
+- No message bars on Today at all (19 Dec, he asked): removing, resetting or easing in just shows the round undo button. On any day other than today, a "Today" pill (text only) shows centred above the tabs (level with the +) and jumps back to today (19 Dec).
 - Swipe left removes an exercise for that day only, with Undo. No "Bring back" link (removed 19 Dec, he asked): the + (Add exercise) lists removed ones to add back, with their sets and reps (no "Bring it back" wording), and adding shows no message bar.
 - Add exercise opens on "Just today", listed first, then "Every workout" (19 Dec). Removing one under "In your workouts" keeps the page open and shows no message bar.
 - Press and hold a card (about half a second) to lift it, then drag up or down to reorder (19 Dec). The order is saved for every workout (`cfg.ex`) and for that day's list if it has one. A hold never logs a set.
 
 - Finished exercise (19 Dec, his pick): the same card, colour drained to grey (character too), a tilted white DONE stamp over the character (removed, then brought back 19 Dec), and the ✓ becomes just a big white check, no circle (his pick over green and over a white ring, 19 Dec). Tapping that check resets the exercise for the day (clears its sets and weights, keeps planned sets), with Undo. Sets stay tappable to fix. The old compact done row (`.fin`, with + Bonus) is now only used on max test days. The character must not move when a card finishes (checked in check.py).
 - When every exercise is done, the "That’s today done" / "Monday is logged" card (`Scene`) sits above the cards, with static confetti kept off its text; tapping it shows the finish summary again (`again()`). No note box on Today ("How did it feel?" removed 19 Dec; old notes stay saved in the log as `note`). (19 Dec)
+
+- The finish summary (`Party`) shows total reps and total weight lifted ("425 lb lifted", reps × weight per set) at the top, and each exercise's reps with its weight lifted or "bodyweight" (19 Dec).
+- No fade or shadow above the tab bar (19 Dec): it will become iOS liquid glass later.
 
 **Streaks**
 - Shown on the You tab (a row that opens the streak screen) and in the celebrations, not on Today.

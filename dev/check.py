@@ -108,8 +108,8 @@ with sync_playwright() as p:
     g.mouse.move(x, y); g.mouse.down(); [g.mouse.move(x - 15 * i, y) for i in range(1, 18)]; g.mouse.up(); g.tick(700)
     ok('swiping left removes an exercise for the day', g.locator('h2:text-is("Curls")').count() == 0)
     fb = g.locator('.fab').bounding_box()
-    ok('the + is the same round button in the same spot while a message shows', g.locator('.fab').count() == 1 and g.locator('.pl').count() == 0 and abs(fb['x'] - FAB['x']) < 1 and abs(fb['y'] - FAB['y']) < 1, (fb, FAB))
-    ok('the message bar stays clear of the +', g.locator('.slot .bar').bounding_box()['x'] + g.locator('.slot .bar').bounding_box()['width'] < fb['x'] - 4)
+    ok('the + is the same round button in the same spot after removing one', g.locator('.fab').count() == 1 and g.locator('.pl').count() == 0 and abs(fb['x'] - FAB['x']) < 1 and abs(fb['y'] - FAB['y']) < 1, (fb, FAB))
+    ok('removing shows no message bar, just the round undo button', g.locator('.slot .bar').count() == 0 and g.locator('.und').count() == 1)
     g.click('[aria-label="Undo"]'); g.tick(300); ok('undo brings it back', g.locator('h2:text-is("Curls")').count() == 1)
     ok('no "Bring back" link on Today', g.locator('text=Bring back').count() == 0)
     names = lambda: [t.strip() for t in g.locator('.mid .swp h2').all_inner_texts()]
@@ -128,6 +128,7 @@ with sync_playwright() as p:
             log(g).first.click(); g.tick(80)
         g.tick(3000)
     finish(); shot(g, '2 workout done'); ok('finishing celebrates', g.locator('text=Workout done!').count() == 1)
+    tx = g.locator('[aria-label=Celebration]').inner_text(); ok('the summary shows reps and weight lifted for each exercise and in total', 'lifted' in tx and tx.count(' reps') >= 3 and ' lb' in tx and 'bodyweight' in tx, tx)
     g.click('text=Continue'); g.tick(300)
     dc = g.locator('.card.dn')
     ok('when all is done, the done card sits above the exercises', g.evaluate("()=>{const m=document.querySelector('.mid'),b=m.querySelector('.scn'),c=m.querySelector('.card');return !!b&&!!c&&b.getBoundingClientRect().top<c.getBoundingClientRect().top}") and g.locator('.scn .cf i').count() > 20)
