@@ -50,12 +50,12 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - Cards show no last-session info (he had it removed 17 Dec). A details screen (Sheets, `sheet:'ex'`; `tap()` opens it) is built but switched off 17 Dec at his request ("for now"): tapping a card does nothing. It shows: last max, best set, total reps, sessions, today's sets, past sessions (with max tests) and the next max test. Weights aren't tracked yet, so none are shown.
 - No rest timer after a set (removed 17 Dec, "for now"). Undo still shows at the bottom after logging.
 - "Ease me in" offers sets at 75% of target after a long break, until the next max test.
-- Add exercise is always visible on Today: just today, or every workout. Since 17 Dec it is a round white + floating above the tabs on the right (he picked it over a dashed card, a + in the week row and a small pill). While a message bar shows (Undo, Ease me in), that bar's own + takes its place.
+- Add exercise is always visible on Today: just today, or every workout. Since 17 Dec it is a round white + floating above the tabs on the right (19 Dec: a dark ring and stronger shadow so it stands out from white things scrolling behind it) (he picked it over a dashed card, a + in the week row and a small pill). While a message bar shows (Undo, Ease me in), that bar's own + takes its place.
 - Swipe left removes an exercise for that day only, with Undo and a "Bring back" link.
 - Press and hold a card (about half a second) to lift it, then drag up or down to reorder (19 Dec). The order is saved for every workout (`cfg.ex`) and for that day's list if it has one. A hold never logs a set.
 
 - Finished exercise (19 Dec, his pick): the same card, colour drained to grey (character too), no DONE stamp (removed 19 Dec), and the ✓ becomes just a big white check, no circle (his pick over green and over a white ring, 19 Dec); it does nothing when tapped. Sets stay tappable to fix. The old compact done row (`.fin`, with + Bonus) is now only used on max test days. The character must not move when a card finishes (checked in check.py).
-- When every exercise is done, the "That’s today done" / "Monday is logged" card (`Scene`) sits above the cards, with static confetti kept off its text; tapping it shows the finish summary again (`again()`). The note box stays below the cards. (19 Dec)
+- When every exercise is done, the "That’s today done" / "Monday is logged" card (`Scene`) sits above the cards, with static confetti kept off its text; tapping it shows the finish summary again (`again()`). No note box on Today ("How did it feel?" removed 19 Dec; old notes stay saved in the log as `note`). (19 Dec)
 
 **Streaks**
 - Shown on the You tab (a row that opens the streak screen) and in the celebrations, not on Today.
@@ -74,7 +74,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - `#tp`, the opaque strip at the very top, stops iOS blurring the header. Keep it fixed, full width and opaque.
 - His screen: 402 x 874 pt, of which the app gets about 812 below the status bar.
 - The Home Screen app and Safari keep separate logs. Deleting the icon can delete the log: always tell him to save a backup first.
-- Screen heights under 800 use the compact layout (`.sm` styles). His phone uses the full layout: keep it that way, there are only a few spare points. Every phone, both layouts, uses the short header (`.ch`); Today's header holds only the week (`header.hw`).
+- Screen heights under 800 use the compact layout (`.sm` styles). His phone uses the full layout: keep it that way, there are only a few spare points. Every phone, both layouts, uses the short header (`.ch`); Today's header (`header.hw`) is now empty: since 19 Dec the week row sits inside the scrolling area (`.mid.tw`) so it scrolls away with the cards (he asked).
 
 ## Data
 
