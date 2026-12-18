@@ -240,6 +240,18 @@ with sync_playwright() as p:
         g.click(f'nav >> text={t}'); shot(g, '5 ' + t); ok(t + ' fits the screen', inside(g))
     ok('no errors while training', not g.errs, g.errs)
 
+    # progress: strength and records for one exercise, then workouts and weekly work for all
+    g = page(); g.click('nav >> text=Progress'); g.tick(300); shot(g, '5b progress')
+    bx = g.locator('.pg .box')
+    ok('progress shows strength, records, workouts and weekly work', bx.count() == 4 and [bx.nth(i).locator('h2').inner_text() for i in range(4)] == ['Push-ups', 'Records', 'Workouts', 'Weekly work'], [bx.nth(i).locator('h2').inner_text() for i in range(bx.count())])
+    ok('strength starts at the first max', bx.nth(0).locator('.tri b').nth(0).inner_text() == '20' and bx.nth(0).locator('.tri b').nth(1).inner_text() == '20', bx.nth(0).inner_text())
+    ok('records show best max and best set', [bx.nth(1).locator('.rec b').nth(i).inner_text() for i in range(2)] == ['20', '16'], bx.nth(1).inner_text())
+    ok('weekly work counts this week and the max test week', bx.nth(3).locator('.tri b').nth(0).inner_text() == '0', bx.nth(3).inner_text())
+    g.click('.pick >> text=Pull-ups'); g.tick(200)
+    ok('picking an exercise shows its strength', bx.nth(0).locator('h2').inner_text() == 'Pull-ups' and bx.nth(1).locator('.rec b').nth(1).inner_text() == '4')
+    ok('progress fits the screen width', inside(g)); ok('no errors on progress', not g.errs, g.errs)
+    g.close()
+
     # more than 3 exercises: every card turns into one line so all fit
     S5 = json.loads(json.dumps(SEED)); S5['app/settings']['ex'] += [ex('squats', 'Squats', 'green', 60), ex('dips', 'Dips', 'gold', 30)]
     g = page(S5); shot(g, '1c five exercises')

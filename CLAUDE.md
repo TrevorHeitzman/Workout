@@ -65,6 +65,11 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - No fade or shadow above the tab bar (19 Dec): it will become iOS liquid glass later.
 - Today always scrolls a little (2 px of extra room) so it bounces like a normal iPhone page even when everything fits (19 Dec).
 
+**Progress tab** (19 Dec, he picked "exercise first" from the essentials mockups)
+- The app is only for tracking workouts: the Progress page covers the essentials first, extras later.
+- One page, no Goals/Analytics switch. Exercise pills at the top, then for the picked exercise: Strength (Start / Now / Gained and a line of his current max: the latest max test, or any set that beats it since; dots on max tests) and Records (best max, best set, heaviest weight or BW, with dates). Then "Every exercise": Workouts (this week of goal, weeks met, streak, a block per workout for the last 12 weeks, bright when the goal was met) and Weekly work (reps and pounds this week vs the same days last week, bars for 12 weeks).
+- Neutral dark cards (`.box`); colour only in the numbers and charts (exercise colour for its cards, green workouts, purple reps, gold pounds). A gradient-card version and a Kakehashi-style version were shown and not picked. The old goal bar, max-test tiles, goal rings and heat map are gone.
+
 **Streaks**
 - Shown on the You tab (a row that opens the streak screen) and in the celebrations, not on Today.
 - Counted in weeks, not days. His goal is 2 sessions a week.
@@ -96,5 +101,5 @@ localStorage key `workout-tracker-v1`, a map of documents. Never rename the key 
 ## Next
 
 1. Fix whatever he finds while using it.
-2. Progress tab: ask what he most wants to see, then design it.
+2. Progress tab: essentials are live. Extras he liked in mockups, for later: workout calendar, reps split by exercise, max test bars with the next test, all-time totals, weight chart.
 3. Native version, later.
