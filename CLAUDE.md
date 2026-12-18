@@ -39,7 +39,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - Dark, a sister app to Kakehashi (his WaniKani app): gradient cards and friendly original characters (kettlebell, sloth, octopus, frog and others).
 - Today page is the simple version: one card per exercise. He turned down the busier "polished" one.
 - He picked this exact Today layout from the mockups (16 Dec) and wants it kept while features are added: no title row: the weekday row is the top of the page (17 Dec: he had the title, day line and streak removed entirely; hold a day to change its type, tap today's date to go back to today), then the cards, then the tabs. New features must fit into it, not change it.
-- Cards are always the small one-line tiles: name and set bars with reps above each on the left, then the character (76 wide, nudged so the drawing itself is centered: `AOF`), then the round ✓ to log. No − / + reps box on training days since 19 Dec (he asked): the ✓ logs the target, and he taps a logged set to fix it. Max test days keep the box (to enter the max) and the old order. No "3 sets of" line since 18 Dec. Above a bar: the target in soft text, or what he did in bright white once logged. Weight (lb, "BW" for bodyweight) was designed but put off on 18 Dec. Same tiles whatever the number of exercises (18 Dec, "for now"). Before that, the tall cards with a large character were used for 3 or fewer; that code is still there (`Card(s,e,one)`).
+- Cards are always the small one-line tiles: name and set bars with reps above each on the left, then the character (76 wide, nudged so the drawing itself is centered: `AOF`), then the round ✓ to log. No − / + reps box on training days since 19 Dec (he asked): the ✓ logs the target, and he taps a logged set to fix it. Max test days keep the box (to enter the max) and the old order. No "3 sets of" line since 18 Dec. Above a bar: the target in soft text, or what he did in bright white once logged. Since 19 Dec the weight shows under each bar (number only, no "lb"; "BW" for 0 = bodyweight). Tap a weight to change it (±5): on a logged set it fixes that set, on a set still to do it changes the exercise's weight, which carries to later sets and workouts. Same tiles whatever the number of exercises (18 Dec, "for now"). Before that, the tall cards with a large character were used for 3 or fewer; that code is still there (`Card(s,e,one)`).
 - Max test days use the same cards, with no banner ("Beat your X" on each card).
 - His three main exercises (push-ups, pull-ups, curls) must fit on screen without scrolling.
 
@@ -76,8 +76,9 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 
 localStorage key `workout-tracker-v1`, a map of documents. Never rename the key or drop old fields: his only copy is on the phone.
 
-- `app/settings`: `{start, name, goal, testWeeks, ex:[{id,name,color,goal,pct,sets,start?,sec?,off?}], won:{weekSunday:1}, cel, ease}`
-- `log/YYYY-MM`: `{days:{"YYYY-MM-DD":{s:{exerciseId:[reps]}, m:{exerciseId:max}, x:[exercises that day], type:"train"|"max"|"rest"}}}`
+- `app/settings`: `{start, name, goal, testWeeks, ex:[{id,name,color,goal,pct,sets,start?,sec?,off?,wt?}], won:{weekSunday:1}, cel, ease}`
+- `log/YYYY-MM`: `{days:{"YYYY-MM-DD":{s:{exerciseId:[reps]}, w?:{exerciseId:[lb per set, 0 = bodyweight]}, m:{exerciseId:max}, x:[exercises that day], type:"train"|"max"|"rest"}}}`
+- `wt` is the exercise's current weight in lb (missing or 0 = bodyweight). Older sets have no `w`: they show the current weight.
 - A week is identified by its Sunday. `sec` marks timed exercises, in seconds.
 
 ## Next
