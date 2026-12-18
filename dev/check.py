@@ -103,6 +103,16 @@ with sync_playwright() as p:
     g.mouse.move(x, y); g.mouse.down(); [g.mouse.move(x - 15 * i, y) for i in range(1, 18)]; g.mouse.up(); g.tick(700)
     ok('swiping left removes an exercise for the day', g.locator('h2:text-is("Curls")').count() == 0)
     g.click('text=Undo'); g.tick(300); ok('undo brings it back', g.locator('h2:text-is("Curls")').count() == 1)
+    names = lambda: [t.strip() for t in g.locator('.mid .swp h2').all_inner_texts()]
+    n0 = names(); d0 = day(g, '2030-04-17')['s']; q = g.locator('.mid .swp').first.bounding_box(); x, y = q['x'] + 150, q['y'] + 20
+    g.mouse.move(x, y); g.mouse.down(); g.tick(500)
+    ok('holding a card lifts it to be moved', g.evaluate("()=>!!document.querySelector('.mid .swp[style*=scale]')"))
+    [g.mouse.move(x, y + 12 * i) for i in range(1, 11)]; g.tick(100); g.mouse.up(); g.tick(600)
+    ok('dragging a held card down moves it below the next one, and logs nothing', names() == [n0[1], n0[0]] + n0[2:] and g.locator('.mid .swp[style*=scale]').count() == 0 and day(g, '2030-04-17')['s'] == d0, (n0, names()))
+    ok('the new order is saved for later workouts', [e['name'] for e in g.evaluate("()=>JSON.parse(localStorage.getItem('workout-tracker-v1'))['app/settings'].ex")][:2] == [n0[1], n0[0]])
+    q = g.locator('.mid .swp').nth(1).bounding_box(); x, y = q['x'] + 150, q['y'] + 20
+    g.mouse.move(x, y); g.mouse.down(); g.tick(500); [g.mouse.move(x, y - 12 * i) for i in range(1, 11)]; g.tick(100); g.mouse.up(); g.tick(600)
+    ok('and it can be moved back up', names() == n0, names())
     def finish():
         for _ in range(12):
             if not log(g).count(): break

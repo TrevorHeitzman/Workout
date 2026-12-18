@@ -52,6 +52,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - "Ease me in" offers sets at 75% of target after a long break, until the next max test.
 - Add exercise is always visible on Today: just today, or every workout. Since 17 Dec it is a round white + floating above the tabs on the right (he picked it over a dashed card, a + in the week row and a small pill). While a message bar shows (Undo, Ease me in), that bar's own + takes its place.
 - Swipe left removes an exercise for that day only, with Undo and a "Bring back" link.
+- Press and hold a card (about half a second) to lift it, then drag up or down to reorder (19 Dec). The order is saved for every workout (`cfg.ex`) and for that day's list if it has one. A hold never logs a set.
 
 - Finished exercise (19 Dec, his pick): the same card, colour drained to grey (character too), no DONE stamp (removed 19 Dec), and the ✓ becomes just a big white check, no circle (his pick over green and over a white ring, 19 Dec); it does nothing when tapped. Sets stay tappable to fix. The old compact done row (`.fin`, with + Bonus) is now only used on max test days. The character must not move when a card finishes (checked in check.py).
 - When every exercise is done, the "That’s today done" / "Monday is logged" card (`Scene`) sits above the cards, with static confetti kept off its text; tapping it shows the finish summary again (`again()`). The note box stays below the cards. (19 Dec)
