@@ -47,7 +47,7 @@ with sync_playwright() as p:
         g.click('nav >> text=You'); g.tick(200); t = ' '.join(g.locator('#streak').inner_text().split()); g.click('nav >> text=Today'); g.tick(200); return t
     def hold(g, loc):
         b = loc.bounding_box(); g.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); g.mouse.down(); g.tick(700); g.mouse.up(); g.tick(300)
-    over = lambda g: g.evaluate("(()=>{const m=document.querySelector('.mid');return m.scrollHeight-m.clientHeight})()")
+    over = lambda g: g.evaluate("(()=>{const m=document.querySelector('.mid');return m.scrollHeight-m.clientHeight-(m.classList.contains('tw')?2:0)})()")
     inside = lambda g: g.evaluate("(()=>{const n=document.querySelector('nav').getBoundingClientRect();return n.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()")
 
     # a training day
@@ -73,6 +73,7 @@ with sync_playwright() as p:
     log(g).first.click(); g.tick(200)
     ub = g.locator('.und').bounding_box(); fb = g.locator('.fab').bounding_box()
     ok('undo is a round icon button next to the +, and the + did not move', g.locator('.und svg').count() == 1 and g.locator('.und').inner_text().strip() == '' and abs((ub['y'] + ub['height'] / 2) - (fb['y'] + fb['height'] / 2)) < 1 and abs(fb['y'] - FAB['y']) < 1, (ub, fb))
+    ok('Today can always be scrolled a little, so it bounces', g.evaluate("(()=>{const m=document.querySelector('.mid');return m.scrollHeight>m.clientHeight})()"))
     ok('logging a set saves it', day(g, '2030-04-17')['s']['pushups'] == [16])
     ok('a logged set shows what was done above its bar', g.locator('.card').first.locator('.segs b.on').all_inner_texts() == ['16'], g.locator('.card').first.locator('.segs b').all_inner_texts())
     g.click('[aria-label="Set 1, 16, change it"]'); g.click('[aria-label="More reps"]'); g.click('[aria-label="Done"]'); g.tick(200)
@@ -104,6 +105,11 @@ with sync_playwright() as p:
     ok('with two rows, the character is centered between them', abs((ar['y'] + ar['height'] / 2) - (r0['y'] + r1['y'] + r1['height']) / 2) < 2, (ar, r0, r1))
     H10 = pc.bounding_box()['height']
     g.click('[aria-label="Remove this set"]'); g.tick(100)
+    ok('after deleting a set, undo shows right away', g.locator('.und').count() == 1)
+    g.click('[aria-label="Undo"]'); g.tick(100)
+    ok('undo brings the deleted set back', day(g, '2030-04-17')['n']['pushups'] == 10, day(g, '2030-04-17').get('n'))
+    pc.locator('.segs [data-si="9"]').click(); g.tick(100); g.click('[aria-label="Remove this set"]'); g.tick(5200)
+    ok('undo goes away after a few seconds', g.locator('.und').count() == 0)
     sel = lambda: [int(x.get_attribute('data-si')) for x in pc.locator('.segs [data-si][aria-pressed=true]').all()]
     ok('deleting a set moves the editor to the set before it', day(g, '2030-04-17')['n']['pushups'] == 9 and g.locator('.bar.ed').count() == 1 and sel() == [8], (sel(), day(g, '2030-04-17').get('n')))
     seg = lambda k: pc.locator(f'.segs [data-si="{k}"]')
