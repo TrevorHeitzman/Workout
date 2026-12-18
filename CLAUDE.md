@@ -53,7 +53,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - Add exercise is always visible on Today: just today, or every workout. Since 17 Dec it is a round white + floating above the tabs on the right (he picked it over a dashed card, a + in the week row and a small pill). While a message bar shows (Undo, Ease me in), that bar's own + takes its place.
 - Swipe left removes an exercise for that day only, with Undo and a "Bring back" link.
 
-- Finished exercise (19 Dec, his pick): the same card, colour drained to grey (character too), a tilted white DONE stamp over the character, and the ✓ inverted to a see-through circle with a white ring and white check (his pick over green, 19 Dec); it does nothing when tapped. Sets stay tappable to fix. The old compact done row (`.fin`, with + Bonus) is now only used on max test days.
+- Finished exercise (19 Dec, his pick): the same card, colour drained to grey (character too), a tilted white DONE stamp over the character, and the ✓ becomes just a big white check, no circle (his pick over green and over a white ring, 19 Dec); it does nothing when tapped. Sets stay tappable to fix. The old compact done row (`.fin`, with + Bonus) is now only used on max test days.
 
 **Streaks**
 - Shown on the You tab (a row that opens the streak screen) and in the celebrations, not on Today.
