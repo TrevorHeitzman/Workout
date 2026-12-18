@@ -100,6 +100,9 @@ with sync_playwright() as p:
     rows = pc.locator('.segs')
     ok('10 sets is the most: they wrap into a second row of 5 and the + goes away', day(g, '2030-04-17')['n']['pushups'] == 10 and rows.count() == 2 and rows.nth(1).locator('[data-si]').count() == 5 and rows.nth(1).bounding_box()['y'] > rows.nth(0).bounding_box()['y'] + 20 and pc.locator('.ad').count() == 0, (day(g, '2030-04-17').get('n'), rows.count()))
     ok('the card grows to fit the second row', pc.bounding_box()['height'] > 130, pc.bounding_box())
+    ar, r0, r1 = pc.locator('.art').bounding_box(), pc.locator('.segs').nth(0).bounding_box(), pc.locator('.wts').nth(1).bounding_box()
+    ok('with two rows, the character is centered between them', abs((ar['y'] + ar['height'] / 2) - (r0['y'] + r1['y'] + r1['height']) / 2) < 2, (ar, r0, r1))
+    H10 = pc.bounding_box()['height']
     g.click('[aria-label="Remove this set"]'); g.tick(100)
     sel = lambda: [int(x.get_attribute('data-si')) for x in pc.locator('.segs [data-si][aria-pressed=true]').all()]
     ok('deleting a set moves the editor to the set before it', day(g, '2030-04-17')['n']['pushups'] == 9 and g.locator('.bar.ed').count() == 1 and sel() == [8], (sel(), day(g, '2030-04-17').get('n')))
@@ -119,8 +122,18 @@ with sync_playwright() as p:
     ok('sliding across sets selects them', sel() == [1, 2, 3, 6, 7, 8], sel())
     slide(2, 3)
     ok('sliding from a selected set deselects the ones slid over', sel() == [1, 6, 7, 8] and g.locator('.mid .swp[style*=scale]').count() == 0, sel())
+    seg(8).click(); seg(7).click(); seg(6).click(); seg(1).click(); g.tick(100)
+    ok('setup: nothing selected', g.locator('.bar.ed').count() == 0)
+    p0, p4 = seg(0).bounding_box(), seg(4).bounding_box(); y = p0['y'] + 15
+    g.mouse.move(p0['x'] + 17, y); g.mouse.down(); g.tick(30); g.mouse.move(p4['x'] + 17, y - 70, steps=1); g.tick(30); g.mouse.up(); g.tick(700)
+    ok('a quick slide, even above the card, selects every set between with no gaps', sel() == [0, 1, 2, 3, 4], sel())
+    g.mouse.move(p4['x'] + 17, y); g.mouse.down(); g.tick(30); g.mouse.move(p0['x'] + 17 + (p4['x'] - p0['x']) * 0.5, y - 90, steps=2); g.tick(30); g.mouse.up(); g.tick(700)
+    ok('sliding back from a selected set deselects the range, judged by column only', sel() == [0, 1], sel())
+    seg(0).click(); seg(1).click(); g.tick(100)
+    for k in (1, 6, 7, 8): seg(k).click(); g.tick(50)
     g.click('[aria-label="Remove this set"]'); g.tick(100)
     ok('the trash removes all selected sets, then sits on the set before', day(g, '2030-04-17')['n']['pushups'] == 5 and sel() == [0], (day(g, '2030-04-17').get('n'), sel()))
+    ok('5 sets while editing: the + gets its own full row, same card size as with more sets', abs(pc.bounding_box()['height'] - H10) < 1.5 and pc.locator('.segs').count() == 2, (pc.bounding_box(), H10))
     seg(0).click(); seg(3).click(); seg(4).click(); g.tick(100); g.click('[aria-label="Remove this set"]'); g.tick(100)
     ok('back to 3 sets, on the set before', day(g, '2030-04-17')['n']['pushups'] == 3 and pc.locator('.segs').count() == 1 and sel() == [2], (day(g, '2030-04-17').get('n'), sel()))
     g.click('[aria-label="Done"]'); g.tick(100)
