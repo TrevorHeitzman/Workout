@@ -48,9 +48,9 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - Target = 80% of the last max, rounded. Any day can be a training day.
 - Max test every 4 weeks, on a Sunday, or any day he sets. One big set each.
 - Cards show no last-session info (he had it removed 17 Dec). A details screen (Sheets, `sheet:'ex'`; `tap()` opens it) is built but switched off 17 Dec at his request ("for now"): tapping a card does nothing. It shows: last max, best set, total reps, sessions, today's sets, past sessions (with max tests) and the next max test. Weights aren't tracked yet, so none are shown.
-- No rest timer after a set (removed 17 Dec, "for now"). Undo still shows at the bottom after logging.
+- No rest timer after a set (removed 17 Dec, "for now"). Undo still shows at the bottom after logging: since 19 Dec a round dark icon button (curved arrow, no text) on the left, level with the +, same shadow. Message bars use the same arrow icon for their undo.
 - "Ease me in" offers sets at 75% of target after a long break, until the next max test.
-- Add exercise is always visible on Today: just today, or every workout. Since 17 Dec it is a round white + floating above the tabs on the right (19 Dec: a dark ring and stronger shadow so it stands out from white things scrolling behind it) (he picked it over a dashed card, a + in the week row and a small pill). While a message bar shows (Undo, Ease me in), that bar's own + takes its place.
+- Add exercise is always visible on Today: just today, or every workout. Since 17 Dec it is a round white + floating above the tabs on the right (he picked it over a dashed card, a + in the week row and a small pill), with a soft dark shadow all round so it stands out from what scrolls behind it (19 Dec: he turned down a dark ring). It is the same button in the same spot in every state (19 Dec): while a message bar shows (Undo, Ease me in), the bar ends short of it.
 - Swipe left removes an exercise for that day only, with Undo and a "Bring back" link.
 - Press and hold a card (about half a second) to lift it, then drag up or down to reorder (19 Dec). The order is saved for every workout (`cfg.ex`) and for that day's list if it has one. A hold never logs a set.
 
