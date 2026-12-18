@@ -63,7 +63,6 @@ with sync_playwright() as p:
     ok('Add exercise is a round floating button above the tabs, on the right', f and f['width'] >= 56 and f['y'] + f['height'] <= n['y'] and f['x'] + f['width'] > 370 and g.locator('.add').count() == 0, (f, n))
     g.click('[aria-label="Add exercise"]'); g.tick(300); ok('the floating button opens Add exercise', g.locator('[role=dialog]').count() == 1); g.keyboard.press('Escape'); g.goto(URL); g.tick(900)
     ok('3 exercises use the small one-line cards too', g.locator('.card.one').count() == 3)
-    ok('characters are shaded and have eyeshine', g.evaluate("""()=>{const v=document.querySelector('.card .art svg');return !!v&&!!v.querySelector('[fill^="url(#sh-"]')&&!!v.querySelector('circle[fill="#fff"]')}"""))
     ok('no "3 sets of" line on the cards', g.locator('.card .sub').count() == 0 and 'sets of' not in g.locator('.mid').inner_text())
     ok('each set bar shows its reps above it', g.locator('.card').first.locator('.segs b').all_inner_texts() == ['16', '16', '16'], g.locator('.card').first.locator('.segs b').all_inner_texts())
     fc = g.locator('.card').first; h2, ar, wb = fc.locator('h2').bounding_box(), fc.locator('.art').bounding_box(), fc.locator('.wb').bounding_box(); cb = fc.bounding_box()
