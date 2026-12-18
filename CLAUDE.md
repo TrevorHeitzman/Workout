@@ -65,6 +65,10 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - No fade or shadow above the tab bar (19 Dec): it will become iOS liquid glass later.
 - Today always scrolls a little (2 px of extra room) so it bounces like a normal iPhone page even when everything fits (19 Dec).
 
+**Progress tab**
+- 19 Dec: a new one-page essentials Progress tab (strength line, records, workouts, weekly work) was built, then he asked to keep the old Goals / Analytics page and work from it instead: it was reverted. Mockups of that and of the extras (calendar, reps by exercise, all-time totals, weight chart) are not wanted for now.
+- Goals view: no "Next max test" box (removed 19 Dec, he asked). Max tests show as bars (`.mt`, last 6 tests): value above each, green "+n" when it beat the previous test, date below, the latest in the exercise colour and the others dimmed, a ★ on the best. The old coloured tiles and their legend are gone.
+
 **Streaks**
 - Shown on the You tab (a row that opens the streak screen) and in the celebrations, not on Today.
 - Counted in weeks, not days. His goal is 2 sessions a week.
@@ -96,5 +100,5 @@ localStorage key `workout-tracker-v1`, a map of documents. Never rename the key 
 ## Next
 
 1. Fix whatever he finds while using it.
-2. Progress tab: ask what he most wants to see, then design it.
+2. Progress tab: improve the existing Goals / Analytics page as he asks.
 3. Native version, later.

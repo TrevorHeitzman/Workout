@@ -240,6 +240,12 @@ with sync_playwright() as p:
         g.click(f'nav >> text={t}'); shot(g, '5 ' + t); ok(t + ' fits the screen', inside(g))
     ok('no errors while training', not g.errs, g.errs)
 
+    # progress: max tests as bars, no next max test box
+    g = page(); g.click('nav >> text=Progress'); g.tick(300)
+    ok('progress has no next max test box', g.locator('.mid >> text=Next max test').count() == 0)
+    ok('max tests show as bars with their value', g.locator('.mt > div').count() == 1 and g.locator('.mt b').first.inner_text() == '20', g.locator('.mt').inner_text() if g.locator('.mt').count() else '')
+    ok('no errors on progress', not g.errs, g.errs); g.close()
+
     # more than 3 exercises: every card turns into one line so all fit
     S5 = json.loads(json.dumps(SEED)); S5['app/settings']['ex'] += [ex('squats', 'Squats', 'green', 60), ex('dips', 'Dips', 'gold', 30)]
     g = page(S5); shot(g, '1c five exercises')
