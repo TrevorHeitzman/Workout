@@ -69,7 +69,10 @@ with sync_playwright() as p:
     ok('no reps box on training cards; the character sits between the name and the log button', g.locator('.card .step').count() == 0 and h2['x'] < ar['x'] < wb['x'] and ar['x'] + ar['width'] <= wb['x'] + 1, (h2, ar, wb))
     ok('the character sits inside its card', ar['y'] >= cb['y'] - 1 and ar['y'] + ar['height'] <= cb['y'] + cb['height'] + 1 and ar['width'] >= 70, (ar, cb))
     ok('cards show no last session', 'Last' not in g.locator('.card').first.inner_text(), g.locator('.card').first.inner_text())
+    FAB = g.locator('.fab').bounding_box()
     log(g).first.click(); g.tick(200)
+    ub = g.locator('.und').bounding_box(); fb = g.locator('.fab').bounding_box()
+    ok('undo is a round icon button next to the +, and the + did not move', g.locator('.und svg').count() == 1 and g.locator('.und').inner_text().strip() == '' and abs((ub['y'] + ub['height'] / 2) - (fb['y'] + fb['height'] / 2)) < 1 and abs(fb['y'] - FAB['y']) < 1, (ub, fb))
     ok('logging a set saves it', day(g, '2030-04-17')['s']['pushups'] == [16])
     ok('a logged set shows what was done above its bar', g.locator('.card').first.locator('.segs b.on').all_inner_texts() == ['16'], g.locator('.card').first.locator('.segs b').all_inner_texts())
     g.click('[aria-label="Set 1, 16, change it"]'); g.click('[aria-label="More reps"]'); g.click('[aria-label="Done"]'); g.tick(200)
@@ -82,7 +85,7 @@ with sync_playwright() as p:
     ok('the next set is logged with the new weight', day(g, '2030-04-17')['w']['pushups'] == [0, 10], day(g, '2030-04-17').get('w'))
     g.locator('.card').first.locator('.wts button').first.click(); g.tick(100); g.click('[aria-label="Heavier"]'); g.click('[aria-label="Done"]'); g.tick(200)
     ok('a logged set\'s weight can be fixed', day(g, '2030-04-17')['w']['pushups'] == [5, 10], day(g, '2030-04-17').get('w'))
-    g.click('text=Undo'); g.tick(200)
+    g.click('[aria-label="Undo"]'); g.tick(200)
     ok('undo removes that set\'s weight too', day(g, '2030-04-17')['s']['pushups'] == [17] and day(g, '2030-04-17')['w']['pushups'] == [5], day(g, '2030-04-17'))
     pc = g.locator('.card').first
     pc.locator('.segs button').nth(2).click(); g.tick(100)
@@ -104,7 +107,10 @@ with sync_playwright() as p:
     q = g.locator('h2:text-is("Curls")').bounding_box(); x, y = q['x'] + 120, q['y'] + 10
     g.mouse.move(x, y); g.mouse.down(); [g.mouse.move(x - 15 * i, y) for i in range(1, 18)]; g.mouse.up(); g.tick(700)
     ok('swiping left removes an exercise for the day', g.locator('h2:text-is("Curls")').count() == 0)
-    g.click('text=Undo'); g.tick(300); ok('undo brings it back', g.locator('h2:text-is("Curls")').count() == 1)
+    fb = g.locator('.fab').bounding_box()
+    ok('the + is the same round button in the same spot while a message shows', g.locator('.fab').count() == 1 and g.locator('.pl').count() == 0 and abs(fb['x'] - FAB['x']) < 1 and abs(fb['y'] - FAB['y']) < 1, (fb, FAB))
+    ok('the message bar stays clear of the +', g.locator('.slot .bar').bounding_box()['x'] + g.locator('.slot .bar').bounding_box()['width'] < fb['x'] - 4)
+    g.click('[aria-label="Undo"]'); g.tick(300); ok('undo brings it back', g.locator('h2:text-is("Curls")').count() == 1)
     names = lambda: [t.strip() for t in g.locator('.mid .swp h2').all_inner_texts()]
     n0 = names(); d0 = day(g, '2030-04-17')['s']; q = g.locator('.mid .swp').first.bounding_box(); x, y = q['x'] + 150, q['y'] + 20
     g.mouse.move(x, y); g.mouse.down(); g.tick(500)
