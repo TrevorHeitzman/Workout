@@ -111,6 +111,7 @@ with sync_playwright() as p:
     ok('the + is the same round button in the same spot while a message shows', g.locator('.fab').count() == 1 and g.locator('.pl').count() == 0 and abs(fb['x'] - FAB['x']) < 1 and abs(fb['y'] - FAB['y']) < 1, (fb, FAB))
     ok('the message bar stays clear of the +', g.locator('.slot .bar').bounding_box()['x'] + g.locator('.slot .bar').bounding_box()['width'] < fb['x'] - 4)
     g.click('[aria-label="Undo"]'); g.tick(300); ok('undo brings it back', g.locator('h2:text-is("Curls")').count() == 1)
+    ok('no "Bring back" link on Today', g.locator('text=Bring back').count() == 0)
     names = lambda: [t.strip() for t in g.locator('.mid .swp h2').all_inner_texts()]
     n0 = names(); d0 = day(g, '2030-04-17')['s']; q = g.locator('.mid .swp').first.bounding_box(); x, y = q['x'] + 150, q['y'] + 20
     g.mouse.move(x, y); g.mouse.down(); g.tick(500)
