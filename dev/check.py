@@ -87,7 +87,9 @@ with sync_playwright() as p:
     g.locator('.card').first.locator('.wts button').first.click(); g.tick(100); g.click('[aria-label="Heavier"]'); g.click('[aria-label="Done"]'); g.tick(200)
     ok('a logged set\'s weight can be fixed', day(g, '2030-04-17')['w']['pushups'] == [5, 10], day(g, '2030-04-17').get('w'))
     g.click('[aria-label="Undo"]'); g.tick(200)
-    ok('undo removes that set\'s weight too', day(g, '2030-04-17')['s']['pushups'] == [17] and day(g, '2030-04-17')['w']['pushups'] == [5], day(g, '2030-04-17'))
+    ok('undo takes back the last edit (the weight fix)', day(g, '2030-04-17')['w']['pushups'] == [0, 10], day(g, '2030-04-17'))
+    g.click('[aria-label="Undo"]'); g.tick(200)
+    ok('undo again removes the last logged set and its weight', day(g, '2030-04-17')['s']['pushups'] == [17] and day(g, '2030-04-17')['w']['pushups'] == [0], day(g, '2030-04-17'))
     pc = g.locator('.card').first
     pc.locator('.segs button').nth(2).click(); g.tick(100)
     ok('the set editor is one pill bar: trash, reps, weight, done', g.locator('.bar.ed').count() == 1 and g.locator('.bar.ed').inner_text().replace('\n', ' ').strip() == '16 10 lb', g.locator('.bar.ed').inner_text() if g.locator('.bar.ed').count() else 'none')
@@ -108,8 +110,8 @@ with sync_playwright() as p:
     ok('after deleting a set, undo shows right away', g.locator('.und').count() == 1)
     g.click('[aria-label="Undo"]'); g.tick(100)
     ok('undo brings the deleted set back', day(g, '2030-04-17')['n']['pushups'] == 10, day(g, '2030-04-17').get('n'))
-    pc.locator('.segs [data-si="9"]').click(); g.tick(100); g.click('[aria-label="Remove this set"]'); g.tick(5200)
-    ok('undo goes away after a few seconds', g.locator('.und').count() == 0)
+    pc.locator('.segs [data-si="9"]').click(); g.tick(100); g.click('[aria-label="Remove this set"]'); g.tick(8200)
+    ok('undo goes away after 8 seconds', g.locator('.und').count() == 0)
     sel = lambda: [int(x.get_attribute('data-si')) for x in pc.locator('.segs [data-si][aria-pressed=true]').all()]
     ok('deleting a set moves the editor to the set before it', day(g, '2030-04-17')['n']['pushups'] == 9 and g.locator('.bar.ed').count() == 1 and sel() == [8], (sel(), day(g, '2030-04-17').get('n')))
     seg = lambda k: pc.locator(f'.segs [data-si="{k}"]')
@@ -151,6 +153,16 @@ with sync_playwright() as p:
     ok('back to 3 sets, on the set before', day(g, '2030-04-17')['n']['pushups'] == 3 and pc.locator('.segs').count() == 1 and sel() == [2], (day(g, '2030-04-17').get('n'), sel()))
     g.click('[aria-label="Done"]'); g.tick(100)
     ok('done closes the editor', g.locator('.bar.ed').count() == 0)
+    d0 = day(g, '2030-04-17'); w0 = g.evaluate("()=>JSON.parse(localStorage.getItem('workout-tracker-v1'))['app/settings'].ex[0].wt")
+    seg(1).click(); g.tick(100); g.click('[aria-label="More reps"]'); g.click('[aria-label="Heavier"]'); seg(2).click(); g.click('[aria-label="Remove this set"]'); g.tick(100)
+    g.mouse.click(200, 650); g.tick(200)
+    ok('tapping elsewhere while editing closes the editor and throws the changes away', g.locator('.bar.ed').count() == 0 and day(g, '2030-04-17') == d0 and g.evaluate("()=>JSON.parse(localStorage.getItem('workout-tracker-v1'))['app/settings'].ex[0].wt") == w0, (day(g, '2030-04-17'), d0))
+    seg(1).click(); g.tick(100); g.click('[aria-label="More reps"]'); g.click('[aria-label="Done"]'); g.tick(100); d1 = day(g, '2030-04-17')
+    ok('done keeps the changes and offers undo', d1 != d0 and g.locator('.und').count() == 1)
+    g.click('[aria-label="Undo"]'); g.tick(100)
+    ok('undo takes the whole edit back', day(g, '2030-04-17') == d0, (day(g, '2030-04-17'), d0))
+    pc.locator('.art').click(); g.tick(50)
+    ok('tapping a character makes it wiggle', 'hop' in (pc.locator('.art').get_attribute('style') or ''), pc.locator('.art').get_attribute('style'))
     ok('no rest timer after a set', g.locator('text=Resting').count() == 0 and g.locator('text=Ready when you are').count() == 0)
     g.click('h2:text-is("Push-ups")'); g.tick(300)
     ok('tapping a card opens nothing (details are off for now)', g.locator('[role=dialog]').count() == 0)
@@ -172,6 +184,7 @@ with sync_playwright() as p:
     q = g.locator('.mid .swp').nth(1).bounding_box(); x, y = q['x'] + 150, q['y'] + 20
     g.mouse.move(x, y); g.mouse.down(); g.tick(500); [g.mouse.move(x, y - 12 * i) for i in range(1, 11)]; g.tick(100); g.mouse.up(); g.tick(600)
     ok('and it can be moved back up', names() == n0, names())
+    ok('moving a card can be undone', g.locator('.und').count() == 1)
     def finish():
         for _ in range(12):
             if not log(g).count(): break
