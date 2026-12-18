@@ -111,7 +111,7 @@ with sync_playwright() as p:
     finish(); shot(g, '2 workout done'); ok('finishing celebrates', g.locator('text=Workout done!').count() == 1)
     g.click('text=Continue'); g.tick(300)
     dc = g.locator('.card.dn')
-    ok('a finished card keeps its sets, goes grey and gets a DONE stamp and a green check', dc.count() >= 1 and dc.first.locator('.stamp').inner_text() == 'DONE' and dc.first.locator('.segs span').count() >= 3 and dc.first.locator('.wb.ok').count() == 1 and g.locator('.fin').count() == 0, dc.count())
+    ok('a finished card keeps its sets, goes grey and gets a DONE stamp and a ringed check', dc.count() >= 1 and dc.first.locator('.stamp').inner_text() == 'DONE' and dc.first.locator('.segs span').count() >= 3 and dc.first.locator('.wb.ok').count() == 1 and g.locator('.fin').count() == 0, dc.count())
     g.locator('.week button').nth(1).click(); g.tick(300); finish(); shot(g, '3 week complete')
     ok('reaching the weekly goal celebrates', g.locator('text=Week complete!').count() == 1)
     g.click('text=Continue'); g.tick(300); before = streak(g); ok('streak is 1 week', '1' in before, before)
