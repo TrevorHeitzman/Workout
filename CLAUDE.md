@@ -43,6 +43,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - Tapping a character makes it wiggle, the same hop as after logging a set (19 Dec).
 - Future days look and work exactly like today (19 Dec, he asked): same cards, the ✓ logs, sets can be edited. If he does a workout earlier than planned he can log it on its day ahead of time. The old plan boxes (`Prev`) are no longer used.
 - Max test days use the same cards, with no banner ("Beat your X" on each card).
+- Each exercise has a max test type, set in You (19 Dec, he asked): most reps (default), heaviest weight for one rep (`mk:'lb'`, e.g. bench press: the box is in lb, ±5) or longest time (`sec`). Rep and time maxes get a small weight button under the name (− BW / 10 lb +, ±5) so pull-ups and the like can be tested with added weight; it starts at the last test's weight and is saved as `mw`. Weight-max exercises train at a fixed "Reps per set" (`start`, default 8) instead of a % of the max.
 - His three main exercises (push-ups, pull-ups, curls) must fit on screen without scrolling.
 
 **Training**
@@ -67,8 +68,8 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 
 **Progress tab**
 - 19 Dec: a new one-page essentials Progress tab (strength line, records, workouts, weekly work) was built, then he asked to keep the old Goals / Analytics page and work from it instead: it was reverted. Mockups of that and of the extras (calendar, reps by exercise, all-time totals, weight chart) are not wanted for now.
-- Goals view: no "Next max test" box (removed 19 Dec, he asked). Max tests are a line chart (`.mtc`, last 8 tests, 19 Dec, he asked; bars before that): a dot per test with its value above, green "+n" when it beat the previous one, dates below, a soft fill under the line, the latest dot solid and its date bold, in the exercise colour.
-- All goals: solid half-circle arcs filling up (19 Dec, he asked; were dashed ticks). Tapping a goal (`.gz`) picks that exercise and scrolls to the top; the picked one has a faint outline.
+- Goals view: no "Next max test" box (removed 19 Dec, he asked). Max tests are a line chart (`.mtc`, last 8 tests, 19 Dec, he asked; bars before that): a dot per test with its value above (below when it dropped from the one before, so it doesn't sit on the line), green "+n" when it beat the previous one, dates below but only where they fit (the latest always; 19 Dec, he found them crowded), a soft fill under the line, the latest dot solid and its date bold, in the exercise colour.
+- All goals: solid half-circle arcs filling up (19 Dec, he asked; were dashed ticks). Under each: "29/100" (19 Dec, he asked; was "29 of 100"). Tapping a goal (`.gz`) picks that exercise and scrolls to the top; the picked one has a faint outline.
 
 **Streaks**
 - Shown on the You tab (a row that opens the streak screen) and in the celebrations, not on Today.
@@ -93,8 +94,8 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 
 localStorage key `workout-tracker-v1`, a map of documents. Never rename the key or drop old fields: his only copy is on the phone.
 
-- `app/settings`: `{start, name, goal, testWeeks, ex:[{id,name,color,goal,pct,sets,start?,sec?,off?,wt?}], won:{weekSunday:1}, cel, ease}`
-- `log/YYYY-MM`: `{days:{"YYYY-MM-DD":{s:{exerciseId:[reps]}, w?:{exerciseId:[lb per set, 0 = bodyweight]}, m:{exerciseId:max}, n?:{exerciseId:sets that day}, t?:{exerciseId:[target reps per set]}, x:[exercises that day], type:"train"|"max"|"rest"}}}`
+- `app/settings`: `{start, name, goal, testWeeks, ex:[{id,name,color,goal,pct,sets,start?,sec?,mk?,off?,wt?}], won:{weekSunday:1}, cel, ease}`
+- `log/YYYY-MM`: `{days:{"YYYY-MM-DD":{s:{exerciseId:[reps]}, w?:{exerciseId:[lb per set, 0 = bodyweight]}, m:{exerciseId:max}, mw?:{exerciseId:lb added on a max test}, n?:{exerciseId:sets that day}, t?:{exerciseId:[target reps per set]}, x:[exercises that day], type:"train"|"max"|"rest"}}}`
 - `wt` is the exercise's current weight in lb (missing or 0 = bodyweight). Older sets have no `w`: they show the current weight.
 - A week is identified by its Sunday. `sec` marks timed exercises, in seconds.
 

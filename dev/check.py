@@ -249,6 +249,23 @@ with sync_playwright() as p:
     ok('tapping a goal opens that exercise', g.locator('.box h2').first.inner_text() == 'Pull-ups', g.locator('.box h2').first.inner_text())
     ok('no errors on progress', not g.errs, g.errs); g.close()
 
+    # max tests: weight on rep maxes, weight-only maxes, and goals as 29/100
+    S6 = json.loads(json.dumps(SEED)); S6['app/settings']['ex'].append(ex('bench', 'Bench press', 'slate', 225)); S6['app/settings']['ex'][-1]['mk'] = 'lb'
+    g = page(S6); hold(g, g.locator('.week button.now')); g.tick(300); g.locator('.it >> text=Max test').click(); g.tick(300); shot(g, '6b max test with weight')
+    ok('rep maxes have a weight button, weight maxes do not', g.locator('.mwt').count() == 3, g.locator('.mwt').count())
+    for _ in range(2): g.click('[aria-label="More weight for Pull-ups"]'); g.tick(100)
+    ok('max test weight goes up by 5', g.locator('.mwt b').nth(1).inner_text() == '10 lb', g.locator('.mwt b').nth(1).inner_text())
+    g.locator('.card').nth(1).locator('.wb').click(); g.tick(300)
+    ok('a max test saves its weight', day(g, '2030-04-17').get('mw', {}).get('pullups') == 10, day(g, '2030-04-17'))
+    ok('the saved max shows its weight', 'with 10 lb' in g.locator('.fin').first.inner_text(), g.locator('.fin').first.inner_text())
+    ok('a weight max asks for pounds', g.locator('#r-bench').get_attribute('aria-label') == 'Bench press pounds')
+    ok('max cards with weight stay inside the screen', inside(g)); ok('no errors on weighted max tests', not g.errs, g.errs)
+    g.click('nav >> text=Progress'); g.tick(300)
+    ok('goals read like 20/50', g.locator('.gz .mu').first.inner_text() == '20/50', g.locator('.gz .mu').first.inner_text())
+    g.click('nav >> text=You'); g.tick(200)
+    ok('each exercise can choose its max test type', g.locator('select[id^=mk-]').count() == 4)
+    g.close()
+
     # more than 3 exercises: every card turns into one line so all fit
     S5 = json.loads(json.dumps(SEED)); S5['app/settings']['ex'] += [ex('squats', 'Squats', 'green', 60), ex('dips', 'Dips', 'gold', 30)]
     g = page(S5); shot(g, '1c five exercises')
