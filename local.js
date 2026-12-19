@@ -1,11 +1,11 @@
 // Keeps the log on this phone, in place of Claude's storage. Nothing is sent anywhere.
 (()=>{let DM=null;try{DM=localStorage.getItem('workout-demo')}catch(e){}const DEMO=/[?&]demo\b/.test(location.search)||DM==='1',KEY=DEMO?'workout-tracker-demo':'workout-tracker-v1',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};let D=load();
 // ?demo: a separate made-up log to try the app with. The real log is never read or written.
-if(DEMO&&!D['app/settings']?.kv){const z=n=>String(n).padStart(2,'0'),ds=t=>t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate()),now=new Date();now.setHours(12,0,0,0);
+if(DEMO&&D['app/settings']?.dv!==2){const z=n=>String(n).padStart(2,'0'),ds=t=>t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate()),now=new Date();now.setHours(12,0,0,0);
  const sun=new Date(now);sun.setDate(sun.getDate()-sun.getDay()-7*16);let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
  const ex=[{id:'pushups',name:'Push-ups',color:'red',goal:50,pct:80,sets:3},{id:'pullups',name:'Pull-ups',color:'blue',goal:20,pct:80,sets:3},{id:'curls',name:'Curls',color:'purple',goal:70,pct:80,sets:3,wt:30,mk:'lb',start:10},{id:'bench',name:'Bench press',color:'gold',goal:225,pct:80,sets:3,mk:'lb',start:8,wt:155},{id:'plank',name:'Plank',color:'teal',goal:180,pct:80,sets:3,sec:1}];
- const mx={pushups:[22,26,29,28,33],pullups:[6,7,9,10,12],curls:[40,45,45,50,55],bench:[155,165,175,175,185],plank:[60,75,90,100,120]},mw={pullups:[0,0,0,10,10]},wt={curls:[25,25,30,30,30],bench:[125,135,140,145,155]};
- const docs={'app/settings':{ex,goal:2,kv:1,name:'',start:ds(sun),testWeeks:4,won:{},plan:[]}},put1=(t,o)=>{const k='log/'+ds(t).slice(0,7);(docs[k]??={days:{}}).days[ds(t)]=o};
+ const mx={pushups:[22,26,29,28,33],pullups:[6,7,9,10,12],curls:[40,45,45,50,55],bench:[155,165,175,175,185],plank:[60,75,90,100,120]},mw={pullups:[0,0,0,10,10]},wt={curls:[30,30,35,35,40],bench:[125,135,140,145,155]};
+ const docs={'app/settings':{ex,goal:2,kv:1,dv:2,name:'',start:ds(sun),testWeeks:4,won:{},plan:[]}},put1=(t,o)=>{const k='log/'+ds(t).slice(0,7);(docs[k]??={days:{}}).days[ds(t)]=o};
  for(let w=0;w<=16;w++){const b=new Date(sun);b.setDate(b.getDate()+7*w);const c=w>>2;
   if(w%4===0&&c<5){const m={},v={};for(const e of ex){m[e.id]=mx[e.id][c];if(mw[e.id])v[e.id]=mw[e.id][c]}put1(b,{type:'max',s:{},m,mw:v})}
   for(const off of (w%5===3?[3]:[2,4,6])){const t=new Date(b);t.setDate(t.getDate()+off);if(t>=now)continue;const s={},W={};
