@@ -242,6 +242,7 @@ with sync_playwright() as p:
 
     # progress: max tests as bars, no next max test box
     g = page(); g.click('nav >> text=Progress'); g.tick(300)
+    ok('progress has no title, just a white Goals / Analytics switch', g.locator('header h1').count() == 0 and g.locator('.sg.ps [aria-pressed=true]').inner_text() == 'Goals' and g.locator('.sg.ps [aria-pressed=true]').evaluate("e=>getComputedStyle(e).backgroundColor") == 'rgb(255, 255, 255)')
     ok('progress has no next max test box', g.locator('.mid >> text=Next max test').count() == 0)
     ok('max tests show as a chart with their value', g.locator('.mtc circle').count() == 1 and '20' in g.locator('.mtc').text_content(), g.locator('.mtc').count())
     ok('goal half circles are solid arcs', g.locator('.gz path').count() >= 4)
