@@ -245,7 +245,7 @@ with sync_playwright() as p:
     ok('a picked goal has no outline', g.locator('.gz').first.evaluate("e=>getComputedStyle(e).boxShadow") == 'none')
     ok('progress has no title, just a white Goals / Analytics switch', g.locator('header h1').count() == 0 and g.locator('.sg.ps [aria-pressed=true]').inner_text() == 'Goals' and g.locator('.sg.ps [aria-pressed=true]').evaluate("e=>getComputedStyle(e).backgroundColor") == 'rgb(255, 255, 255)')
     ok('progress has no next max test box', g.locator('.mid >> text=Next max test').count() == 0)
-    ok('max tests show as a chart with their value', g.locator('.mtc circle').count() == 1 and '20' in g.locator('.mtc').text_content(), g.locator('.mtc').count())
+    ok('max tests show as a chart with their value', g.locator('.mtc rect').count() == 1 and '20' in g.locator('.mtc').text_content(), g.locator('.mtc').count())
     ok('goal half circles are solid arcs', g.locator('.gz path').count() >= 4)
     g.locator('.gz').nth(1).click(); g.tick(400)
     ok('tapping a goal opens that exercise', g.locator('.box h2').first.inner_text() == 'Pull-ups', g.locator('.box h2').first.inner_text())
@@ -259,7 +259,16 @@ with sync_playwright() as p:
     g = page(S7); g.click('nav >> text=Progress'); g.tick(300)
     ok('progress shows a pill for each exercise done, removed or not', [x.strip() for x in g.locator('.pick button').all_inner_texts()] == ['Push-ups', 'Pull-ups', 'Curls'], g.locator('.pick button').all_inner_texts())
     ok('the max test chart starts its dates at the first test', 'Feb 3' in g.locator('.mtc').text_content() and 'Apr 7' in g.locator('.mtc').text_content(), g.locator('.mtc').text_content())
+    g.locator('.gz').nth(2).click(); g.tick(600)
+    ok('picking a goal scrolls the pills to it', g.evaluate("(()=>{const k=document.querySelector('.pick'),b=k.querySelector('[aria-pressed=true]'),q=b.getBoundingClientRect(),z=k.getBoundingClientRect();return q.left>=z.left-1&&q.right<=z.right+1})()") and g.locator('.pick [aria-pressed=true]').inner_text() == 'Curls')
+    ok('max tests are a bar chart with a goal line', g.locator('.mtc rect').count() >= 1 and 'Goal' in g.locator('.mtc').text_content(), g.locator('.mtc').text_content())
     g.close()
+    S8 = json.loads(json.dumps(SEED)); S8['app/settings']['ex'][1]['goal'] = 0
+    g = page(S8); g.click('nav >> text=Progress'); g.tick(300)
+    ok('a goal that is not set says so', 'No goal' in g.locator('.gz').nth(1).text_content() and g.locator('.gz').nth(1).locator('path').count() == 1, g.locator('.gz').nth(1).text_content())
+    g.click('.pick >> text=Pull-ups'); g.tick(200)
+    ok('an exercise without a goal shows no percentage', 'No goal set' in g.locator('.box').first.inner_text() and '%' not in g.locator('.box h2').first.evaluate('e=>e.parentElement.innerText'), g.locator('.box').first.inner_text())
+    ok('no errors without a goal', not g.errs, g.errs); g.close()
 
     # max tests: weight on rep maxes, weight-only maxes, and goals as 29/100
     S6 = json.loads(json.dumps(SEED)); S6['app/settings']['ex'].append(ex('bench', 'Bench press', 'slate', 225)); S6['app/settings']['ex'][-1]['mk'] = 'lb'
