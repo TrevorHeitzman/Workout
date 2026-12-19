@@ -67,7 +67,8 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 
 **Progress tab**
 - 19 Dec: a new one-page essentials Progress tab (strength line, records, workouts, weekly work) was built, then he asked to keep the old Goals / Analytics page and work from it instead: it was reverted. Mockups of that and of the extras (calendar, reps by exercise, all-time totals, weight chart) are not wanted for now.
-- Goals view: no "Next max test" box (removed 19 Dec, he asked). Max tests show as bars (`.mt`, last 6 tests): value above each, green "+n" when it beat the previous test, date below, the latest in the exercise colour and the others dimmed, a ★ on the best. The old coloured tiles and their legend are gone.
+- Goals view: no "Next max test" box (removed 19 Dec, he asked). Max tests are a line chart (`.mtc`, last 8 tests, 19 Dec, he asked; bars before that): a dot per test with its value above, green "+n" when it beat the previous one, dates below, a soft fill under the line, the latest dot solid and its date bold, in the exercise colour.
+- All goals: solid half-circle arcs filling up (19 Dec, he asked; were dashed ticks). Tapping a goal (`.gz`) picks that exercise and scrolls to the top; the picked one has a faint outline.
 
 **Streaks**
 - Shown on the You tab (a row that opens the streak screen) and in the celebrations, not on Today.

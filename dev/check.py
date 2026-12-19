@@ -243,7 +243,10 @@ with sync_playwright() as p:
     # progress: max tests as bars, no next max test box
     g = page(); g.click('nav >> text=Progress'); g.tick(300)
     ok('progress has no next max test box', g.locator('.mid >> text=Next max test').count() == 0)
-    ok('max tests show as bars with their value', g.locator('.mt > div').count() == 1 and g.locator('.mt b').first.inner_text() == '20', g.locator('.mt').inner_text() if g.locator('.mt').count() else '')
+    ok('max tests show as a chart with their value', g.locator('.mtc circle').count() == 1 and '20' in g.locator('.mtc').text_content(), g.locator('.mtc').count())
+    ok('goal half circles are solid arcs', g.locator('.gz path').count() >= 4)
+    g.locator('.gz').nth(1).click(); g.tick(400)
+    ok('tapping a goal opens that exercise', g.locator('.box h2').first.inner_text() == 'Pull-ups', g.locator('.box h2').first.inner_text())
     ok('no errors on progress', not g.errs, g.errs); g.close()
 
     # more than 3 exercises: every card turns into one line so all fit
