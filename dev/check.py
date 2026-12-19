@@ -350,6 +350,8 @@ with sync_playwright() as p:
     ok('demo mode leaves the real log alone', g.evaluate(f"localStorage.getItem('{KEY}')") == real and 'Bench press' in g.inner_text('body'))
     g.click('nav >> text=Progress'); g.tick(400)
     ok('demo Progress shows a max test chart', g.locator('.mtc circle').count() >= 5, str(g.errs))
+    g.locator('.pick button', has_text='Bench press').click(); g.tick(300)
+    ok('a weight goal counts lb, not reps', '40 more lb to reach 225 lb' in ' '.join(g.inner_text('body').split()), g.inner_text('body')[:300])
     # the You tab switch does the same inside the Home Screen app
     g = page(); real = g.evaluate(f"localStorage.getItem('{KEY}')")
     g.click('nav >> text=You'); g.tick(200); g.click('text=Show demo data'); g.wait_for_timeout(600); g.tick(900)
