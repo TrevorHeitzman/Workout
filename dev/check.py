@@ -242,6 +242,7 @@ with sync_playwright() as p:
 
     # progress: max tests as bars, no next max test box
     g = page(); g.click('nav >> text=Progress'); g.tick(300)
+    ok('a picked goal has no outline', g.locator('.gz').first.evaluate("e=>getComputedStyle(e).boxShadow") == 'none')
     ok('progress has no title, just a white Goals / Analytics switch', g.locator('header h1').count() == 0 and g.locator('.sg.ps [aria-pressed=true]').inner_text() == 'Goals' and g.locator('.sg.ps [aria-pressed=true]').evaluate("e=>getComputedStyle(e).backgroundColor") == 'rgb(255, 255, 255)')
     ok('progress has no next max test box', g.locator('.mid >> text=Next max test').count() == 0)
     ok('max tests show as a chart with their value', g.locator('.mtc circle').count() == 1 and '20' in g.locator('.mtc').text_content(), g.locator('.mtc').count())
@@ -249,6 +250,16 @@ with sync_playwright() as p:
     g.locator('.gz').nth(1).click(); g.tick(400)
     ok('tapping a goal opens that exercise', g.locator('.box h2').first.inner_text() == 'Pull-ups', g.locator('.box h2').first.inner_text())
     ok('no errors on progress', not g.errs, g.errs); g.close()
+
+    # progress lists every exercise he has done, even one removed from his workouts; the chart dates start at the first test
+    S7 = json.loads(json.dumps(SEED)); S7['app/settings']['ex'][2]['off'] = True
+    S7['app/settings']['ex'].append(ex('dips', 'Dips', 'slate', 30)); S7['app/settings']['ex'][-1]['off'] = True
+    for i, dd in enumerate(['2030-02-03', '2030-02-10', '2030-02-17', '2030-02-24', '2030-03-03', '2030-03-10', '2030-03-17']):
+        S7.setdefault('log/' + dd[:7], {'days': {}})['days'][dd] = {'type': 'max', 's': {}, 'm': {'pushups': 12 + i}}
+    g = page(S7); g.click('nav >> text=Progress'); g.tick(300)
+    ok('progress shows a pill for each exercise done, removed or not', [x.strip() for x in g.locator('.pick button').all_inner_texts()] == ['Push-ups', 'Pull-ups', 'Curls'], g.locator('.pick button').all_inner_texts())
+    ok('the max test chart starts its dates at the first test', 'Feb 3' in g.locator('.mtc').text_content() and 'Apr 7' in g.locator('.mtc').text_content(), g.locator('.mtc').text_content())
+    g.close()
 
     # max tests: weight on rep maxes, weight-only maxes, and goals as 29/100
     S6 = json.loads(json.dumps(SEED)); S6['app/settings']['ex'].append(ex('bench', 'Bench press', 'slate', 225)); S6['app/settings']['ex'][-1]['mk'] = 'lb'
@@ -278,7 +289,7 @@ with sync_playwright() as p:
     ok('tapping the check on a saved max clears it', not day(g, '2030-04-17')['m'].get('pullups') and g.locator('.und').count() == 1, day(g, '2030-04-17'))
     ok('max cards with weight stay inside the screen', inside(g)); ok('no errors on weighted max tests', not g.errs, g.errs)
     g.click('nav >> text=Progress'); g.tick(300)
-    ok('goals read like 20/50', g.locator('.gz .mu').first.inner_text() == '20/50', g.locator('.gz .mu').first.inner_text())
+    ok('goals show the percentage and name only', g.locator('.gz .mu').count() == 0 and '20/50' not in g.locator('.gz').first.inner_text())
     g.click('nav >> text=You'); g.tick(200)
     ok('each exercise can choose its max test type', g.locator('select[id^=mk-]').count() == 4)
     g.close()
