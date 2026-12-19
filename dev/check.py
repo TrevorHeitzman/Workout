@@ -350,6 +350,14 @@ with sync_playwright() as p:
     ok('demo mode leaves the real log alone', g.evaluate(f"localStorage.getItem('{KEY}')") == real and 'Bench press' in g.inner_text('body'))
     g.click('nav >> text=Progress'); g.tick(400)
     ok('demo Progress shows a max test chart', g.locator('.mtc circle').count() >= 5, str(g.errs))
+    # the You tab switch does the same inside the Home Screen app
+    g = page(); real = g.evaluate(f"localStorage.getItem('{KEY}')")
+    g.click('nav >> text=You'); g.tick(200); g.click('text=Show demo data'); g.wait_for_timeout(600); g.tick(900)
+    ok('You tab switches to demo data', 'Bench press' in g.inner_text('body') and g.evaluate(f"localStorage.getItem('{KEY}')") == real)
+    g.click('nav >> text=You'); g.tick(200)
+    ok('demo shows it is on at the top of You', g.locator('.box:visible').first.inner_text().strip().startswith('Demo data is on'), g.locator('.box:visible').first.inner_text()[:80])
+    g.click('text=Back to my log'); g.wait_for_timeout(600); g.tick(900)
+    ok('Back to my log brings the real log back', 'Bench press' not in g.inner_text('body') and g.evaluate("localStorage.getItem('workout-demo')") is None, str(g.errs))
     b.close()
 
 W, H = 300, 606; sheet = Image.new('RGB', (W * 7, H * ((len(pics) + 6) // 7)), 'gray')

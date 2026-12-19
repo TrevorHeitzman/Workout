@@ -1,5 +1,5 @@
 // Keeps the log on this phone, in place of Claude's storage. Nothing is sent anywhere.
-(()=>{const DEMO=/[?&]demo\b/.test(location.search),KEY=DEMO?'workout-tracker-demo':'workout-tracker-v1',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};let D=load();
+(()=>{let DM=null;try{DM=localStorage.getItem('workout-demo')}catch(e){}const DEMO=/[?&]demo\b/.test(location.search)||DM==='1',KEY=DEMO?'workout-tracker-demo':'workout-tracker-v1',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};let D=load();
 // ?demo: a separate made-up log to try the app with. The real log is never read or written.
 if(DEMO&&!D['app/settings']){const z=n=>String(n).padStart(2,'0'),ds=t=>t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate()),now=new Date();now.setHours(12,0,0,0);
  const sun=new Date(now);sun.setDate(sun.getDate()-sun.getDay()-7*16);let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
@@ -20,7 +20,7 @@ const db={doc:p=>({async set(v){put(p,cp(v))},async update(v){if(!D[p])throw{cod
  collection:c=>({onSnapshot:f=>on(()=>f({docs:Object.keys(D).filter(k=>k.startsWith(c+'/')).map(k=>snap(k.slice(c.length+1),D[k])),metadata:{fromCache:false}}))})};
 async function give(name,data,type){const f=new File([data],name,{type});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 window.claude={use:async n=>n==='db'?db:n==='downloads'?{save:o=>give(o.filename,o.data,'text/csv')}:null};
-window.LOCAL={backup:()=>give('workout-backup.json',JSON.stringify({app:'workout-tracker',v:1,docs:D}),'application/json'),
+window.LOCAL={demo:DEMO,setDemo(on){try{on?localStorage.setItem('workout-demo','1'):localStorage.removeItem('workout-demo')}catch(e){}location.replace(location.pathname)},backup:()=>give('workout-backup.json',JSON.stringify({app:'workout-tracker',v:1,docs:D}),'application/json'),
  check(t){try{const o=JSON.parse(t);if(o.app!=='workout-tracker'||!Array.isArray(o.docs?.['app/settings']?.ex))return null;const ds=[];for(const k in o.docs)if(/^log\/\d{4}-\d\d$/.test(k))for(const d in o.docs[k].days||{}){const r=o.docs[k].days[d];if(/^\d{4}-\d\d-\d\d$/.test(d)&&(Object.values(r.s||{}).some(a=>a.length)||Object.values(r.m||{}).some(Boolean)))ds.push(d)}ds.sort();return ds.length?{docs:o.docs,n:ds.length,last:ds[ds.length-1]}:null}catch(e){return null}},
  restore(o){const keep={};for(const k in o.docs)if(k==='app/settings'||/^log\/\d{4}-\d\d$/.test(k))keep[k]=o.docs[k];D=keep;save();location.reload()}};
 addEventListener('storage',e=>{if(e.key===KEY){D=load();fire()}});navigator.storage?.persist?.().catch(()=>{});
