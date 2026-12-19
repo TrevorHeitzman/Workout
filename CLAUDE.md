@@ -99,6 +99,7 @@ localStorage key `workout-tracker-v1`, a map of documents. Never rename the key 
 - `app/settings`: `{start, name, goal, testWeeks, ex:[{id,name,color,goal,pct,sets,start?,sec?,mk?,off?,wt?}], won:{weekSunday:1}, cel, ease}`
 - `log/YYYY-MM`: `{days:{"YYYY-MM-DD":{s:{exerciseId:[reps]}, w?:{exerciseId:[lb per set, 0 = bodyweight]}, m:{exerciseId:max}, mw?:{exerciseId:lb added on a max test}, n?:{exerciseId:sets that day}, t?:{exerciseId:[target reps per set]}, x:[exercises that day], type:"train"|"max"|"rest"}}}`
 - `wt` is the exercise's current weight in lb (missing or 0 = bodyweight). Older sets have no `w`: they show the current weight.
+- Demo mode (19 Dec, he asked for mock progress data): opening the site with `?demo` uses a separate key, `workout-tracker-demo`, filled with made-up data (16 weeks, 5 exercises incl. a weight max and a timed one). The real log is never read or written. To start the demo over, clear that key.
 - A week is identified by its Sunday. `sec` marks timed exercises, in seconds.
 
 ## Next

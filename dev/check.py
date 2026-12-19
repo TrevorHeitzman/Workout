@@ -342,6 +342,14 @@ with sync_playwright() as p:
     ok('a backup saves everything', json.loads(pathlib.Path(d.value.path()).read_text())['docs'] == SEED)
     g.evaluate('navigator.serviceWorker.ready.then(()=>1)'); g.context.set_offline(True); g.reload(); g.tick(3500)
     ok('opens with no signal', g.locator('nav').count() == 1 and db(g) == SEED and not g.errs, g.errs)
+    # ?demo: a separate made-up log; the real one is never read or written
+    g = page(); real = g.evaluate(f"localStorage.getItem('{KEY}')")
+    g.goto(URL + '?demo'); g.tick(900)
+    dm = json.loads(g.evaluate("localStorage.getItem('workout-tracker-demo')") or '{}')
+    ok('demo mode fills its own log', len(dm.get('app/settings', {}).get('ex', [])) == 5 and sum(k.startswith('log/') for k in dm) >= 3)
+    ok('demo mode leaves the real log alone', g.evaluate(f"localStorage.getItem('{KEY}')") == real and 'Bench press' in g.inner_text('body'))
+    g.click('nav >> text=Progress'); g.tick(400)
+    ok('demo Progress shows a max test chart', g.locator('.mtc circle').count() >= 5, str(g.errs))
     b.close()
 
 W, H = 300, 606; sheet = Image.new('RGB', (W * 7, H * ((len(pics) + 6) // 7)), 'gray')

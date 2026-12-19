@@ -1,5 +1,17 @@
 // Keeps the log on this phone, in place of Claude's storage. Nothing is sent anywhere.
-(()=>{const KEY='workout-tracker-v1',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};let D=load();const subs=new Set(),cp=x=>x===undefined?x:JSON.parse(JSON.stringify(x));
+(()=>{const DEMO=/[?&]demo\b/.test(location.search),KEY=DEMO?'workout-tracker-demo':'workout-tracker-v1',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};let D=load();
+// ?demo: a separate made-up log to try the app with. The real log is never read or written.
+if(DEMO&&!D['app/settings']){const z=n=>String(n).padStart(2,'0'),ds=t=>t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate()),now=new Date();now.setHours(12,0,0,0);
+ const sun=new Date(now);sun.setDate(sun.getDate()-sun.getDay()-7*16);let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+ const ex=[{id:'pushups',name:'Push-ups',color:'red',goal:50,pct:80,sets:3},{id:'pullups',name:'Pull-ups',color:'blue',goal:20,pct:80,sets:3},{id:'curls',name:'Curls',color:'purple',goal:40,pct:80,sets:3,wt:30},{id:'bench',name:'Bench press',color:'gold',goal:225,pct:80,sets:3,mk:'lb',start:8,wt:155},{id:'plank',name:'Plank',color:'teal',goal:180,pct:80,sets:3,sec:1}];
+ const mx={pushups:[22,26,29,28,33],pullups:[6,7,9,10,12],curls:[14,16,15,18,20],bench:[155,165,175,175,185],plank:[60,75,90,100,120]},mw={pullups:[0,0,0,10,10],curls:[25,25,30,30,30]},wt={curls:[25,25,30,30,30],bench:[125,135,140,145,155]};
+ const docs={'app/settings':{ex,goal:2,name:'',start:ds(sun),testWeeks:4,won:{},plan:[]}},put1=(t,o)=>{const k='log/'+ds(t).slice(0,7);(docs[k]??={days:{}}).days[ds(t)]=o};
+ for(let w=0;w<=16;w++){const b=new Date(sun);b.setDate(b.getDate()+7*w);const c=w>>2;
+  if(w%4===0&&c<5){const m={},v={};for(const e of ex){m[e.id]=mx[e.id][c];if(mw[e.id])v[e.id]=mw[e.id][c]}put1(b,{type:'max',s:{},m,mw:v})}
+  for(const off of (w%5===3?[3]:[2,4,6])){const t=new Date(b);t.setDate(t.getDate()+off);if(t>=now)continue;const s={},W={};
+   for(const e of ex){const last=mx[e.id][c],g=e.mk?8:Math.round(last*.8)+(w%4>1?1:0);if(e.sec&&rnd()<.3)continue;s[e.id]=[0,1,2].map(i=>Math.max(1,g-(i===2&&rnd()<.4?Math.ceil(g*.15):0)));if(wt[e.id])W[e.id]=s[e.id].map(()=>wt[e.id][c])}
+   put1(t,{type:'train',s,w:W,m:{}})}}
+ D=docs;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}const subs=new Set(),cp=x=>x===undefined?x:JSON.parse(JSON.stringify(x));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){throw{code:'quota_exceeded'}}},fire=()=>subs.forEach(f=>f());
 const merge=(a,b)=>{for(const k in b)a[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'?merge(a[k],b[k]):cp(b[k]);return a};
 const snap=(id,b)=>({id,exists:b!==undefined,data:()=>cp(b),metadata:{fromCache:false,hasPendingWrites:false}}),on=f=>{subs.add(f);setTimeout(f,0);return()=>subs.delete(f)};
