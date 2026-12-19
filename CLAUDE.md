@@ -68,8 +68,8 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 
 **Progress tab**
 - 19 Dec: a new one-page essentials Progress tab (strength line, records, workouts, weekly work) was built, then he asked to keep the old Goals / Analytics page and work from it instead: it was reverted. Mockups of that and of the extras (calendar, reps by exercise, all-time totals, weight chart) are not wanted for now.
-- Top of the page (19 Dec, his pick, option 2): no title, no grey header strip (`header.hw`, like Today); a Goals / Analytics switch with a white selected pill on a dark track (`.sg.ps`) sits at the top of the scrolling area and scrolls away, then the exercise pills. It was a blue switch under a "Progress · N days logged" title.
-- Goals view: no "Next max test" box (removed 19 Dec, he asked). Max tests are a line chart (`.mtc`, last 8 tests, 19 Dec, he asked; bars before that): a dot per test with its value above (below when it dropped from the one before, so it doesn't sit on the line), green "+n" when it beat the previous one, dates below where they fit (the first and the latest always), a soft fill under the line, the latest dot solid and its date bold, in the exercise colour. A bar chart on a 0-based scale with a goal line was tried 19 Dec and undone at his request.
+- One page since 19 Dec (he asked; the Goals / Analytics switch is gone): no title, no grey header strip (`header.hw`, like Today); the exercise pills sit at the top of the scrolling area, then the picked exercise's goal and max test chart, its reps (or seconds) each week, All goals, and Training activity (the calendar of every rep). Analytics' "max by test" bar chart was dropped as a repeat of the line chart.
+- No "Next max test" box (removed 19 Dec, he asked). Max tests are a line chart (`.mtc`, last 8 tests, 19 Dec, he asked; bars before that): a dot per test with its value above (below when it dropped from the one before, so it doesn't sit on the line), green "+n" when it beat the previous one, dates below where they fit (the first and the latest always), a soft fill under the line, the latest dot solid and its date bold, in the exercise colour. A bar chart on a 0-based scale with a goal line was tried 19 Dec and undone at his request.
 - All goals: solid half-circle arcs filling up (19 Dec, he asked; were dashed ticks). Each shows just the arc, the percentage and the name (the "29/100" line was removed 19 Dec, he asked). Tapping a goal (`.gz`) picks that exercise, scrolls to the top and slides the pills so the picked one is in view (`pkShow`), with no outline on the picked one (19 Dec, he asked). An exercise with no goal (blank goal in You, `goal` 0) shows a grey empty arc with "No goal", and its card says "No goal set. You can add one in You." with no percentage or goal bar (19 Dec).
 - The goal line counts in the exercise's unit: "40 more lb to reach 225 lb" for weight maxes, seconds for timed ones, reps otherwise (19 Dec, he asked).
 - The exercise pills (and All goals) list every exercise in his workouts plus any removed one he has logged sets or a max for (19 Dec, he asked).
@@ -106,5 +106,5 @@ localStorage key `workout-tracker-v1`, a map of documents. Never rename the key 
 ## Next
 
 1. Fix whatever he finds while using it.
-2. Progress tab: improve the existing Goals / Analytics page as he asks.
+2. Progress tab: improve the one-page Progress tab as he asks.
 3. Native version, later.
