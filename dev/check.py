@@ -17,7 +17,7 @@ KEY = 'workout-tracker-v1'
 
 ex = lambda i, n, c, g: dict(id=i, name=n, color=c, goal=g, pct=80, sets=3)
 SEED = {'app/settings': {'ex': [ex('pushups', 'Push-ups', 'red', 50), ex('pullups', 'Pull-ups', 'blue', 20), ex('curls', 'Curls', 'purple', 25)],
-                         'goal': 2, 'name': 'Sam', 'plan': [], 'start': '2030-04-01', 'testWeeks': 4, 'won': {}},
+                         'goal': 2, 'name': 'Sam', 'plan': [], 'start': '2030-04-01', 'testWeeks': 4, 'won': {}, 'kv': 1},
         'log/2030-04': {'days': {'2030-04-07': {'type': 'max', 's': {}, 'm': {'pushups': 20, 'pullups': 5, 'curls': 10}},
                                  '2030-04-09': {'type': 'train', 's': {'pushups': [16, 16, 16], 'pullups': [4, 4]}, 'm': {}}}}}
 WED = dt.datetime(2030, 4, 17, 18, tzinfo=dt.timezone.utc)   # a Wednesday, 1 pm in Chicago
@@ -354,6 +354,24 @@ with sync_playwright() as p:
     ok('demo Progress shows a max test chart', g.locator('.mtc circle').count() >= 5, str(g.errs))
     g.locator('.pick button', has_text='Bench press').click(); g.tick(300)
     ok('a weight goal counts lb, not reps', '40 more lb to reach 225 lb' in ' '.join(g.inner_text('body').split()), g.inner_text('body')[:300])
+    # weighted lifts are one rep max tests; an old log with reps-style curls moves over once
+    old = json.loads(json.dumps(SEED)); del old['app/settings']['kv']
+    g = page(old); cu = [e for e in db(g)['app/settings']['ex'] if e['id'] == 'curls'][0]
+    ok('curls become a one rep max, with no goal in the old unit', cu.get('mk') == 'lb' and cu.get('goal') == 0 and cu.get('kd') == '2030-04-17' and db(g)['app/settings'].get('kv') == 1, cu)
+    pu = [e for e in db(g)['app/settings']['ex'] if e['id'] == 'pushups'][0]
+    ok('push-ups stay max reps', 'mk' not in pu and pu['goal'] == 50)
+    ok('old curl tests stay in the log', day(g, '2030-04-07')['m']['curls'] == 10)
+    g.click('nav >> text=Progress'); g.tick(300); g.locator('.pick button', has_text='Curls').click(); g.tick(300)
+    ok('curls chart starts fresh, labelled one rep max', 'One rep max' in g.inner_text('.mid') and g.locator('.mtc').count() == 0, g.inner_text('.mid')[:200])
+    g.locator('.pick button', has_text='Push-ups').click(); g.tick(300)
+    ok('push-ups chart is labelled max reps', 'Max reps' in g.inner_text('.mid'))
+    g.click('nav >> text=Today'); g.tick(200)
+    for n, want in (('Hammer curls', 'lb'), ('Wall sit', 'time'), ('Burpees', 'reps')):
+        g.locator('.fab, [aria-label="Add exercise"]').first.click(); g.tick(300); g.fill('#own', n); g.click('text=Add >> nth=-1'); g.tick(400)
+        x = [e for e in db(g)['app/settings']['ex'] if e['name'] == n]
+        got = x and ('time' if x[0].get('sec') else x[0].get('mk', 'reps'))
+        ok(f'a new "{n}" gets the right max test type', got == want, x)
+    ok('no errors with max test types', not g.errs, g.errs)
     # the You tab switch does the same inside the Home Screen app
     g = page(); real = g.evaluate(f"localStorage.getItem('{KEY}')")
     g.click('nav >> text=You'); g.tick(200); g.click('text=Show demo data'); g.wait_for_timeout(600); g.tick(900)
