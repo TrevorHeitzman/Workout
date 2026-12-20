@@ -264,8 +264,10 @@ with sync_playwright() as p:
     ok('no average text under the chart', g.locator('.rft').count() == 0 and g.locator('.rbox >> text=Average').count() == 0)
     rc.click(); g.tick(100)   # 1mo: Mar 19 - Apr 17, push-ups only on Apr 9 (bar 21)
     ok('1mo has a bar per day for 30 days', g.locator('.rb > div').count() == 30)
-    sp_ = [s_.bounding_box() for s_ in g.locator('.rx span').all()]; bx_ = g.locator('.rch').bounding_box()
-    ok('1mo has five dates, first on the left edge, last (today) on the right edge', len(sp_) == 5 and abs(sp_[0]['x'] - bx_['x']) < 1 and abs(sp_[-1]['x'] + sp_[-1]['width'] - bx_['x'] - bx_['width']) < 1 and g.locator('.rx span').last.inner_text() == 'Apr 17', (sp_, bx_, g.locator('.rx span').all_inner_texts()))
+    sp_ = [s_.bounding_box() for s_ in g.locator('.rx span').all()]
+    bar = lambda i: (lambda b: b['x'] + b['width'] / 2)(g.locator('.rb > div').nth(i).bounding_box())
+    ok('1mo has five dates a week apart, ending today, each centred under its bar', len(sp_) == 5 and g.locator('.rx span').all_inner_texts() == ['Mar 20', 'Mar 27', 'Apr 3', 'Apr 10', 'Apr 17'] and all(abs(sp_[k]['x'] + sp_[k]['width'] / 2 - bar(b_)) < 1 for k, b_ in enumerate([1, 8, 15, 22, 29])), sp_)
+    ok('the average line has no text on it', g.locator('.rch u').inner_text() == '')
     bb = g.locator('.rch').bounding_box(); y = bb['y'] + bb['height'] / 2; X = lambda i: bb['x'] + bb['width'] * (i + .5) / 30
     g.mouse.move(X(21), y); g.mouse.down(); g.tick(50)
     ok('touching the chart picks that day and shows its date and reps', sub() == 'Tue, Apr 9' and g.locator('.rbox .rtot b').inner_text() == '48' and g.locator('.rb > div.on').count() == 1, sub())
