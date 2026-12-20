@@ -252,7 +252,7 @@ with sync_playwright() as p:
     ok('progress is one page: no title, no Goals / Analytics switch', g.locator('header h1').count() == 0 and g.locator('.sg.ps').count() == 0)
     ok('one page order: goal and max chart, reps each week, the exercise details, all goals, training activity', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Last time', 'Strength', 'Records', 'All goals', 'Training activity'], g.locator('.mid .box h2').all_inner_texts())
     # volume chart: title outside the box, a button that cycles 1w / 1mo / 6mo / 1y / All, bars or a line, average line
-    ok('volume title sits above its box', g.locator('h2.oth').inner_text() == 'Volume' and g.locator('.rbox h2').count() == 0)
+    ok('volume title sits inside its box, like the other boxes', g.locator('.rbox h3').first.inner_text() == 'Volume' and g.locator('h2.oth').count() == 0)
     rc = g.locator('.rcyc:not(.ric)'); seen = [rc.inner_text()]
     for _ in range(4): rc.click(); g.tick(100); seen.append(rc.inner_text())
     ok('with under a year of history the button cycles 1w, 1mo, 6mo, 1y, then back (no All)', seen == ['1w', '1mo', '6mo', '1y', '1w'], seen)
