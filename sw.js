@@ -1,4 +1,4 @@
-const C='workout-a7f1dc63',F=['./','index.html','local.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const C='workout-632aaadc',F=['./','index.html','local.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('workout-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // newest version when online, the saved copy when there is no signal
