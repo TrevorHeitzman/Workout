@@ -272,6 +272,9 @@ with sync_playwright() as p:
     ok('the average number sits below the buttons', g.locator('.ravl').count() == 1 and g.locator('.ravl').bounding_box()['y'] > g.locator('.rbox .ric').bounding_box()['y'] and g.locator('.ravl').text_content().startswith('avg '), g.locator('.ravl').count())
     rb_, ab_ = g.locator('.rtot span, .rtot').first.bounding_box(), g.locator('.ravl b').bounding_box()
     ok('the average sits on the same line as "reps"', g.evaluate("(()=>{const a=document.querySelector('.ravl b').getBoundingClientRect(),t=document.querySelector('.rtot'),r=document.createRange();r.selectNodeContents(t);const l=[...r.getClientRects()].pop();return Math.abs(a.bottom-l.bottom)<3})()"))
+    bx_, bt_, av_ = g.locator('.rbox').bounding_box(), g.locator('.rbt').bounding_box(), g.locator('.ravl').bounding_box()
+    ok('the buttons sit the same distance from the top and right edges of the card', abs((bt_['y'] - bx_['y']) - (bx_['x'] + bx_['width'] - bt_['x'] - bt_['width'])) < 1, (bx_, bt_))
+    ok('the average ends no further right than the buttons', av_['x'] + av_['width'] <= bt_['x'] + bt_['width'] + .5, (av_, bt_))
     ok('the average line is solid', g.locator('.rch u').evaluate("e=>getComputedStyle(e).borderTopStyle") == 'solid')
     ok('the average line has no text on it', g.locator('.rch u').inner_text() == '')
     bb = g.locator('.rch').bounding_box(); y = bb['y'] + bb['height'] / 2; X = bar
