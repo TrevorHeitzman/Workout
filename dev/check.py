@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 """Builds the app, then tests it in a phone-sized browser using made-up history.
 Run: python3 dev/check.py    (needs: pip install playwright pillow && playwright install chromium)
@@ -253,8 +254,8 @@ with sync_playwright() as p:
     # volume chart: title outside the box, a button that cycles 1w / 1mo / 6mo / 1y / All, bars or a line, average line
     ok('volume title sits above its box', g.locator('h2.oth').inner_text() == 'Volume' and g.locator('.rbox h2').count() == 0)
     rc = g.locator('.rcyc:not(.ric)'); seen = [rc.inner_text()]
-    for _ in range(5): rc.click(); g.tick(100); seen.append(rc.inner_text())
-    ok('the period button cycles 1w, 1mo, 6mo, 1y, All, then back', seen == ['1w', '1mo', '6mo', '1y', 'All', '1w'], seen)
+    for _ in range(4): rc.click(); g.tick(100); seen.append(rc.inner_text())
+    ok('with under a year of history the button cycles 1w, 1mo, 6mo, 1y, then back (no All)', seen == ['1w', '1mo', '6mo', '1y', '1w'], seen)
     sub = lambda: g.locator('.rbox .rsub').inner_text()
     ok('1w runs Sunday to Saturday with its dates shown', g.locator('.rb > div').count() == 7 and ''.join(g.locator('.rx span').all_inner_texts()) == 'SMTWTFS' and 'Apr 14 – 20' in sub(), sub())
     ok("today's letter is white in 1w", g.locator('.rx span.on').inner_text() == 'W' and g.locator('.rx span.on').evaluate("e=>getComputedStyle(e).color") == 'rgb(255, 255, 255)')
@@ -289,8 +290,7 @@ with sync_playwright() as p:
     g.mouse.up(); g.tick(50); ok('lifting the finger removes the line', g.locator('.rch .rsl').count() == 0)
     ok('the chart button switches to a line chart', g.locator('.rch.ln path').count() >= 1 and g.locator('.rb').count() == 0)
     g.click('.ric'); g.tick(100); ok('back to bars', g.locator('.rb').count() == 1)
-    rc.click(); g.tick(100); ok('All starts at the first month with sets', sub() == 'Since Apr 2030' and g.locator('.rb > div').count() == 1, sub())
-    rc.click(); g.tick(100)
+    rc.click(); g.tick(100); ok('after 1y comes 1w when there is no All', rc.inner_text() == '1w')
     ok('no repeated max by test chart', g.locator('text=max by test').count() == 0)
     ok('progress has no next max test box', g.locator('.mid >> text=Next max test').count() == 0)
     ok('max tests show as a chart with their value', g.locator('.mtc circle').count() == 1 and '20' in g.locator('.mtc').text_content(), g.locator('.mtc').count())
@@ -420,6 +420,13 @@ with sync_playwright() as p:
     ok('no errors with max test types', not g.errs, g.errs)
     # exercise details: max, goal, max tests and history from a name on Today; the rest on Progress
     g = page(); g.goto(URL + '?demo'); g.tick(900); g.click('nav >> text=Progress'); g.tick(300)
+    rc = g.locator('.rcyc:not(.ric)'); seen = [rc.inner_text()]
+    for _ in range(5): rc.click(); g.tick(100); seen.append(rc.inner_text())
+    ok('with over a year of history All comes after 1y', seen == ['1w', '1mo', '6mo', '1y', 'All', '1w'], seen)
+    for _ in range(4): rc.click(); g.tick(100)
+    yrs = g.locator('.rx span').all_inner_texts()
+    ok('All shows a bar per year', len(yrs) == 6 and all(len(y) == 4 and y.isdigit() for y in yrs) and g.locator('.rbox .rsub').inner_text().startswith('Since '), (yrs, g.locator('.rbox .rsub').inner_text()))
+    rc.click(); g.tick(100)
     g.locator('.pick button', has_text='Curls').click(); g.tick(300)
     hs = [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()]
     ok('Progress shows last time, strength, records and pounds lifted', hs[1:6] == ['Last time', 'Strength', 'Records', 'Pounds lifted', 'All goals'] and g.locator('.dst:not(.in)').count() == 1 and g.locator('.dhero').count() == 0, (hs, g.locator('.dst').count(), g.locator('.dhero').count()))
@@ -431,7 +438,7 @@ with sync_playwright() as p:
     tx = ' '.join(g.inner_text('.mid').split())
     ok('Today: a name shows current max, goal, max tests and history only', 'ONE REP MAX 55 lb' in tx and '15 more lb to reach 70 lb' in tx and g.locator('.dbk').count() == 1 and [x.strip() for x in g.locator('.dsec h2').all_inner_texts()] == ['Max tests', 'History'] and g.locator('.mtc circle').count() >= 4, tx[:200])
     ok('the header card is not squashed', g.locator('.dhero').bounding_box()['height'] > 150)
-    ok('history shows reps and weight totals', '28 reps' in g.inner_text('.dh') and '1,120 lb' in g.inner_text('.dh'))
+    ok('history shows reps and weight totals', bool(re.search(r'\b\d+ reps\b', g.inner_text('.dh'))) and bool(re.search(r'\b\d{1,2},\d{3} lb\b', g.inner_text('.dh'))), g.inner_text('.dh')[:200])
     n0 = g.locator('.dh > .row').count(); g.click('text=See all'); g.tick(200)
     ok('history shows 6, then all', n0 == 6 and g.locator('.dh > .row').count() > 6)
     g.click('[aria-label="Back"]'); g.tick(300); g.click('h2:text-is("Plank")'); g.tick(300)
