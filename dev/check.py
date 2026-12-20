@@ -267,8 +267,10 @@ with sync_playwright() as p:
     sp_ = [s_.bounding_box() for s_ in g.locator('.rx span').all()]
     bar = lambda i: (lambda b: b['x'] + b['width'] / 2)(g.locator('.rb > div').nth(i).bounding_box())
     ok('1mo has five dates a week apart, ending today, each centred under its bar', len(sp_) == 5 and g.locator('.rx span').all_inner_texts() == ['Mar 20', 'Mar 27', 'Apr 3', 'Apr 10', 'Apr 17'] and all(abs(sp_[k]['x'] + sp_[k]['width'] / 2 - bar(b_)) < 1 for k, b_ in enumerate([1, 8, 15, 22, 29])), sp_)
+    rc_ = g.locator('.rch').bounding_box()
+    ok('1mo dates stay within the chart width', sp_[0]['x'] >= rc_['x'] - .5 and sp_[-1]['x'] + sp_[-1]['width'] <= rc_['x'] + rc_['width'] + .5, (sp_, rc_))
     ok('the average line has no text on it', g.locator('.rch u').inner_text() == '')
-    bb = g.locator('.rch').bounding_box(); y = bb['y'] + bb['height'] / 2; X = lambda i: bb['x'] + bb['width'] * (i + .5) / 30
+    bb = g.locator('.rch').bounding_box(); y = bb['y'] + bb['height'] / 2; X = bar
     g.mouse.move(X(21), y); g.mouse.down(); g.tick(50)
     ok('touching the chart picks that day and shows its date and reps', sub() == 'Tue, Apr 9' and g.locator('.rbox .rtot b').inner_text() == '48' and g.locator('.rb > div.on').count() == 1, sub())
     g.mouse.up(); g.tick(50)
