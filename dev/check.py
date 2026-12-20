@@ -250,9 +250,11 @@ with sync_playwright() as p:
     g = page(); g.click('nav >> text=Progress'); g.tick(300)
     ok('a picked goal has no outline', g.locator('.gz').first.evaluate("e=>getComputedStyle(e).boxShadow") == 'none')
     ok('progress is one page: no title, no Goals / Analytics switch', g.locator('header h1').count() == 0 and g.locator('.sg.ps').count() == 0)
-    ok('one page order: goal and max chart, reps each week, the exercise details, all goals, training activity', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Last time', 'Strength', 'Records', 'All goals', 'Training activity'], g.locator('.mid .box h2').all_inner_texts())
+    ok('one page order: goal and max chart, reps each week, the exercise details, all goals, training activity', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Volume', 'Last time', 'Strength', 'Records', 'All goals', 'Training activity'], g.locator('.mid .box h2').all_inner_texts())
     # volume chart: title outside the box, a button that cycles 1w / 1mo / 6mo / 1y / All, bars or a line, average line
-    ok('volume title sits inside its box, like the other boxes', g.locator('.rbox h3').first.inner_text() == 'Volume' and g.locator('h2.oth').count() == 0)
+    ok('volume title sits inside its box, the same size as the other box titles', g.locator('.rbox h2').first.inner_text() == 'Volume' and g.locator('h2.oth').count() == 0)
+    hb, bb_ = g.locator('.rbox h2').first.bounding_box(), g.locator('.rbox .ric').bounding_box()
+    ok('the chart buttons sit on the title row, top right', abs((hb['y'] + hb['height'] / 2) - (bb_['y'] + bb_['height'] / 2)) < 2, (hb, bb_))
     rc = g.locator('.rcyc:not(.ric)'); seen = [rc.inner_text()]
     for _ in range(4): rc.click(); g.tick(100); seen.append(rc.inner_text())
     ok('with under a year of history the button cycles 1w, 1mo, 6mo, 1y, then back (no All)', seen == ['1w', '1mo', '6mo', '1y', '1w'], seen)
@@ -269,6 +271,8 @@ with sync_playwright() as p:
     ok('1mo has five dates a week apart, ending today, each centred under its bar', len(sp_) == 5 and g.locator('.rx span').all_inner_texts() == ['Mar 20', 'Mar 27', 'Apr 3', 'Apr 10', 'Apr 17'] and all(abs(sp_[k]['x'] + sp_[k]['width'] / 2 - bar(b_)) < 1 for k, b_ in enumerate([1, 8, 15, 22, 29])), sp_)
     rc_ = g.locator('.rch').bounding_box()
     ok('1mo first and last dates touch the chart edges', abs(sp_[0]['x'] - rc_['x']) < .6 and abs(sp_[-1]['x'] + sp_[-1]['width'] - rc_['x'] - rc_['width']) < .6, (sp_, rc_))
+    ok('the average number sits below the buttons', g.locator('.ravl').count() == 1 and g.locator('.ravl').bounding_box()['y'] > g.locator('.rbox .ric').bounding_box()['y'] and g.locator('.ravl').text_content().startswith('avg '), (g.locator('.ravl').count(), g.locator('.ravl').inner_text() if g.locator('.ravl').count() else ''))
+    ok('the average line is solid', g.locator('.rch u').evaluate("e=>getComputedStyle(e).borderTopStyle") == 'solid')
     ok('the average line has no text on it', g.locator('.rch u').inner_text() == '')
     bb = g.locator('.rch').bounding_box(); y = bb['y'] + bb['height'] / 2; X = bar
     g.mouse.move(X(21), y); g.mouse.down(); g.tick(50)
@@ -443,7 +447,7 @@ with sync_playwright() as p:
     rc.click(); g.tick(100)
     g.locator('.pick button', has_text='Curls').click(); g.tick(300)
     hs = [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()]
-    ok('Progress shows last time, strength, records and pounds lifted', hs[1:6] == ['Last time', 'Strength', 'Records', 'Pounds lifted', 'All goals'] and g.locator('.dst:not(.in)').count() == 1 and g.locator('.dhero').count() == 0, (hs, g.locator('.dst').count(), g.locator('.dhero').count()))
+    ok('Progress shows last time, strength, records and pounds lifted', hs[1:7] == ['Volume', 'Last time', 'Strength', 'Records', 'Pounds lifted', 'All goals'] and g.locator('.dst:not(.in)').count() == 1 and g.locator('.dhero').count() == 0, (hs, g.locator('.dst').count(), g.locator('.dhero').count()))
     ok('records list best max test, heaviest set, best set, estimated max', [x.strip() for x in g.locator('.drc .g b').all_inner_texts()] == ['Best max test', 'Heaviest set', 'Best set', 'Estimated max'], g.locator('.drc .g b').all_inner_texts())
     ok('strength chart has max test dots', g.locator('.dtc circle').count() >= 4)
     g.locator('.pick button', has_text='Push-ups').click(); g.tick(300)
