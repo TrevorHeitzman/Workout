@@ -279,6 +279,9 @@ with sync_playwright() as p:
     rc.click(); g.tick(100); ok('6mo has a bar per month', g.locator('.rb > div').count() == 6 and ' – Apr 2030' in sub(), sub())
     rc.click(); g.tick(100); ok('1y has a bar per month', g.locator('.rb > div').count() == 12)
     ok('the chart has an average line when there are reps', g.locator('.rch u').count() == 1)
+    tops = g.evaluate("[...document.querySelectorAll('.rb i')].map(i=>[i.getBoundingClientRect().height,+i.style.height.replace('%','')])")
+    ch = g.locator('.rch').evaluate("e=>e.clientHeight")
+    ok('bars are as tall as their value says, so equal-to-average bars meet the average line', all(abs(h - p_ * ch / 100) < 1 for h, p_ in tops), (ch, tops))
     xb = lambda: [round(b['x'] + b['width'] / 2) for b in [s_.bounding_box() for s_ in g.locator('.rx span').all()]]
     lb = xb(); barx = g.locator('.rb > div').nth(11).bounding_box(); barx = barx['x'] + barx['width'] / 2
     g.click('.ric'); g.tick(100)
