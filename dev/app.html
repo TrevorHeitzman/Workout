@@ -360,7 +360,7 @@ function Vol(e){const t=D(today()),y0=iso(new Date(t.getFullYear(),t.getMonth()-
  const dn=d=>fmt(d,{weekday:'short',month:'short',day:'numeric'}),ws0=add(T,-D(T).getDay()),my=(a,o)=>fmt(iso(a),o),
   mon=a=>{const b=new Date(a.getFullYear(),a.getMonth()+1,0);B.push({v:rng(iso(a),iso(b)<T?iso(b):T),k:iso(a),n:my(a,{month:'long',year:'numeric'})})},
   span=(a0,lb)=>my(a0,{month:'short',year:a0.getFullYear()===t.getFullYear()?undefined:'numeric'})+' – '+fmt(T,{month:'short',year:'numeric'});
- if(P==='w'){const e0=add(ws0,6);for(let i=0;i<7;i++){const d=add(ws0,i);B.push({v:dv(d),f:d>T,k:d,n:dn(d)});lab.push('SMTWTFS'[i])}sub=fmt(ws0)+' – '+fmt(e0,D(ws0).getMonth()===D(e0).getMonth()?{day:'numeric'}:undefined)}
+ if(P==='w'){const s0=add(T,-6);for(let i=0;i<7;i++){const d=add(s0,i);B.push({v:dv(d),k:d,n:dn(d)});lab.push('SMTWTFS'[D(d).getDay()])}sub=fmt(s0)+' – '+fmt(T,D(s0).getMonth()===D(T).getMonth()?{day:'numeric'}:undefined)}
  if(P==='m'){const s0=add(T,-29);for(let i=0;i<30;i++){const d=add(s0,i);B.push({v:dv(d),k:d,n:dn(d)});lab.push('')}sub=fmt(s0)+' – '+fmt(T)}
  if(P==='6m'||P==='y'){const k=P==='y'?12:6;for(let i=k-1;i>=0;i--){const a=new Date(t.getFullYear(),t.getMonth()-i,1);mon(a);lab.push(k===12?MS[a.getMonth()]:my(a,{month:'short'}))}sub=span(new Date(t.getFullYear(),t.getMonth()-k+1,1))}
  if(P==='a'){const F=D(first),Y=t.getFullYear()-F.getFullYear()+1;for(let y=F.getFullYear();y<=t.getFullYear();y++){B.push({v:rng(y===F.getFullYear()?first:y+'-01-01',y===t.getFullYear()?T:y+'-12-31'),k:''+y,n:''+y});lab.push(Y>7?"'"+String(y).slice(2):''+y)}sub='Since '+fmt(first,{month:'short',year:'numeric'})}
