@@ -257,7 +257,11 @@ with sync_playwright() as p:
     ok('the chart buttons sit on the title row, top right', abs((hb['y'] + hb['height'] / 2) - (bb_['y'] + bb_['height'] / 2)) < 2, (hb, bb_))
     rc = g.locator('.rcyc:not(.ric):not(.rln)'); seen = [rc.inner_text()]
     for _ in range(4): rc.click(); g.tick(100); seen.append(rc.inner_text())
-    ok('with under a year of history the button cycles 1w, 1mo, 6mo, 1y, then back (no All)', seen == ['1w', '1mo', '6mo', '1y', '1w'], seen)
+    ok('with under a year of history the button cycles 1w, 1mo, 6mo, 1y, then back (no All)', seen == ['1W', '1M', '6M', '1Y', '1W'], seen)
+    ws_ = set()
+    for _ in range(4):
+        ws_.add(round(rc.bounding_box()['width'])); rc.click(); g.tick(80)
+    ok('the period button keeps the same width for every period', len(ws_) == 1, ws_)
     sub = lambda: g.locator('.rbox .rsub').inner_text()
     ok('1w shows the last 7 days ending today, with its dates', g.locator('.rb > div').count() == 7 and ''.join(g.locator('.rx span').all_inner_texts()) == 'TFSSMTW' and 'Apr 11 – 17' in sub(), sub())
     ok("today's letter is white and last in 1w", g.locator('.rx span').last.get_attribute('class') == 'on' and g.locator('.rx span.on').inner_text() == 'W' and g.locator('.rx span.on').evaluate("e=>getComputedStyle(e).color") == 'rgb(255, 255, 255)')
@@ -310,7 +314,7 @@ with sync_playwright() as p:
     ok('the line runs to the right edge of the chart', abs(cb['x'] + cb['width'] / 2 - (cr['x'] + cr['width'])) < 1.5, (cb, cr))
     g.click('.rln'); g.tick(100); ok('the line button goes back to bars', g.locator('.rb').count() == 1)
     g.click('.ric'); g.tick(100); ok('and back to volume, with the line button greyed out', g.locator('.rbox h2').first.inner_text() == 'Volume' and g.locator('.rln').is_disabled())
-    rc.click(); g.tick(100); ok('after 1y comes 1w when there is no All', rc.inner_text() == '1w')
+    rc.click(); g.tick(100); ok('after 1y comes 1w when there is no All', rc.inner_text() == '1W')
     ok('no repeated max by test chart', g.locator('text=max by test').count() == 0)
     ok('progress has no next max test box', g.locator('.mid >> text=Next max test').count() == 0)
     ok('max tests show as a chart with their value', g.locator('.mtc circle').count() == 1 and '20' in g.locator('.mtc').text_content(), g.locator('.mtc').count())
@@ -442,7 +446,7 @@ with sync_playwright() as p:
     g = page(); g.goto(URL + '?demo'); g.tick(900); g.click('nav >> text=Progress'); g.tick(300)
     rc = g.locator('.rcyc:not(.ric):not(.rln)'); seen = [rc.inner_text()]
     for _ in range(5): rc.click(); g.tick(100); seen.append(rc.inner_text())
-    ok('with over a year of history All comes after 1y', seen == ['1w', '1mo', '6mo', '1y', 'All', '1w'], seen)
+    ok('with over a year of history All comes after 1y', seen == ['1W', '1M', '6M', '1Y', 'All', '1W'], seen)
     for _ in range(4): rc.click(); g.tick(100)
     yrs = g.locator('.rx span').all_inner_texts()
     ok('All shows a bar per year', len(yrs) == 6 and all(len(y) == 4 and y.isdigit() for y in yrs) and g.locator('.rbox .rsub').inner_text().startswith('Since '), (yrs, g.locator('.rbox .rsub').inner_text()))
