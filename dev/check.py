@@ -285,11 +285,14 @@ with sync_playwright() as p:
     ch = g.locator('.rch').evaluate("e=>e.clientHeight")
     ok('bars are as tall as their value says, so equal-to-average bars meet the average line', all(abs(h - p_ * ch / 100) < 1 for h, p_ in tops), (ch, tops))
     xb = lambda: [round(b['x'] + b['width'] / 2) for b in [s_.bounding_box() for s_ in g.locator('.rx span').all()]]
-    lb = xb(); barx = g.locator('.rb > div').nth(11).bounding_box(); barx = barx['x'] + barx['width'] / 2
+    bar = lambda i: (lambda b: b['x'] + b['width'] / 2)(g.locator('.rb > div').nth(i).bounding_box())
+    ok('month labels sit centred under their bar', abs(xb()[5] - bar(5)) <= 1, (xb(), bar(5)))
+    bx = g.locator('.box.rbox').bounding_box()
+    ok('labels stay inside the chart box', all(bx['x'] <= b['x'] and b['x'] + b['width'] <= bx['x'] + bx['width'] for b in [s_.bounding_box() for s_ in g.locator('.rx span').all()]))
     g.click('.ric'); g.tick(100)
-    cb = g.locator('.rch.ln svg circle').last.bounding_box()
-    ok('switching to the line chart keeps the labels in place', xb() == lb, (lb, xb()))
-    ok('line points sit over the bar centres', abs(cb['x'] + cb['width'] / 2 - barx) < 1.5, (cb, barx))
+    cb = g.locator('.rch.ln svg circle').last.bounding_box(); cr = g.locator('.rch').bounding_box()
+    ok('the line runs to the right edge of the chart', abs(cb['x'] + cb['width'] / 2 - (cr['x'] + cr['width'])) < 1.5, (cb, cr))
+    ok('line labels sit under their point', abs(xb()[5] - (cr['x'] + 5 / 11 * cr['width'])) <= 1, xb())
     bb = g.locator('.rch').bounding_box(); g.mouse.move(bb['x'] + bb['width'] - 4, bb['y'] + 60); g.mouse.down(); g.tick(50)
     ok('the line chart can be touched too: a line, no dot', g.locator('.rch .rsl').count() == 1 and sub() == 'April 2030', sub())
     g.mouse.up(); g.tick(50); ok('lifting the finger removes the line', g.locator('.rch .rsl').count() == 0)
