@@ -279,7 +279,7 @@ with sync_playwright() as p:
     rc.click(); g.tick(100); ok('6mo has a bar per month', g.locator('.rb > div').count() == 6 and ' – Apr 2030' in sub(), sub())
     rc.click(); g.tick(100); ok('1y has a bar per month', g.locator('.rb > div').count() == 12)
     ok('the chart has an average line when there are reps', g.locator('.rch u').count() == 1)
-    ok('bar numbers sit in front of the average line', g.locator('.rb s').first.evaluate("e=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return document.elementFromPoint(x,y)===e}") and g.locator('.rb s').first.evaluate("e=>+getComputedStyle(e).zIndex>+getComputedStyle(document.querySelector('.rch u')).zIndex"))
+    ok('bar numbers sit in front of the average line, with no box hiding the line', g.locator('.rb s').first.evaluate("e=>getComputedStyle(e).backgroundColor") == 'rgba(0, 0, 0, 0)' and g.locator('.rb s').first.evaluate("e=>+getComputedStyle(e).zIndex>+getComputedStyle(document.querySelector('.rch u')).zIndex"))
     ok('bar numbers are upright, not slanted', g.locator('.rb s').first.evaluate("e=>getComputedStyle(e).fontStyle") == 'normal')
     tops = g.evaluate("[...document.querySelectorAll('.rb i')].map(i=>[i.getBoundingClientRect().height,+i.style.height.replace('%','')])")
     ch = g.locator('.rch').evaluate("e=>e.clientHeight")
