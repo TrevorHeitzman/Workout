@@ -255,7 +255,7 @@ with sync_playwright() as p:
     ok('volume title sits inside its box, the same size as the other box titles', g.locator('.rbox h2').first.inner_text() == 'Volume' and g.locator('h2.oth').count() == 0)
     hb, bb_ = g.locator('.rbox h2').first.bounding_box(), g.locator('.rbox .ric').bounding_box()
     ok('the chart buttons sit on the title row, top right', abs((hb['y'] + hb['height'] / 2) - (bb_['y'] + bb_['height'] / 2)) < 2, (hb, bb_))
-    rc = g.locator('.rcyc:not(.ric)'); seen = [rc.inner_text()]
+    rc = g.locator('.rcyc:not(.ric):not(.rln)'); seen = [rc.inner_text()]
     for _ in range(4): rc.click(); g.tick(100); seen.append(rc.inner_text())
     ok('with under a year of history the button cycles 1w, 1mo, 6mo, 1y, then back (no All)', seen == ['1w', '1mo', '6mo', '1y', '1w'], seen)
     sub = lambda: g.locator('.rbox .rsub').inner_text()
@@ -275,8 +275,6 @@ with sync_playwright() as p:
     bx_, bt_, av_ = g.locator('.rbox').bounding_box(), g.locator('.rbt').bounding_box(), g.locator('.ravl').bounding_box()
     ok('the buttons sit the same distance from the top and right edges of the card', abs((bt_['y'] - bx_['y']) - (bx_['x'] + bx_['width'] - bt_['x'] - bt_['width'])) < 1, (bx_, bt_))
     ok('the average ends no further right than the buttons', av_['x'] + av_['width'] <= bt_['x'] + bt_['width'] + .5, (av_, bt_))
-    ok('the average line is solid', g.locator('.rch u').evaluate("e=>getComputedStyle(e).borderTopStyle") == 'solid')
-    ok('the average line has no text on it', g.locator('.rch u').inner_text() == '')
     bb = g.locator('.rch').bounding_box(); y = bb['y'] + bb['height'] / 2; X = bar
     g.mouse.move(X(2), y); g.mouse.down(); g.tick(50)
     ok('touching the chart picks that week and shows its dates and reps', sub() == 'Apr 4 – 10' and g.locator('.rbox .rtot > b').inner_text() == '48' and g.locator('.rb > div.on').count() == 1, sub())
@@ -291,8 +289,7 @@ with sync_playwright() as p:
     g.mouse.up(); g.tick(50)
     rc.click(); g.tick(100); ok('6mo has a bar per month', g.locator('.rb > div').count() == 6 and ' – Apr 2030' in sub(), sub())
     rc.click(); g.tick(100); ok('1y has a bar per month', g.locator('.rb > div').count() == 12)
-    ok('the chart has an average line when there are reps', g.locator('.rch u').count() == 1)
-    ok('bar numbers sit in front of the average line, with no box hiding the line', g.locator('.rb s').first.evaluate("e=>getComputedStyle(e).backgroundColor") == 'rgba(0, 0, 0, 0)' and g.locator('.rb s').first.evaluate("e=>+getComputedStyle(e).zIndex>+getComputedStyle(document.querySelector('.rch u')).zIndex"))
+    ok('the chart has no average line', g.locator('.rch u').count() == 0)
     ok('bar numbers are upright, not slanted', g.locator('.rb s').first.evaluate("e=>getComputedStyle(e).fontStyle") == 'normal')
     tops = g.evaluate("[...document.querySelectorAll('.rb i')].map(i=>[i.getBoundingClientRect().height,+i.style.height.replace('%','')])")
     ch = g.locator('.rch').evaluate("e=>e.clientHeight")
@@ -308,11 +305,11 @@ with sync_playwright() as p:
     ok('max progress bars show the best result of each month, not a sum', max(int(x.replace(',', '')) for x in g.locator('.rb s').all_inner_texts()) == int(g.locator('.rtot > b').inner_text().replace(',', '')))
     ok('max progress has no Best text', 'Best' not in sub(), sub())
     g.click('.rln'); g.tick(100)
-    ok('the line button shows a line chart on max progress', g.locator('.rch.ln path').count() >= 1 and g.locator('.rb').count() == 0 and g.locator('.rln.on').count() == 1)
+    ok('the line button shows a line chart on max progress', g.locator('.rch.ln path').count() >= 1 and g.locator('.rb').count() == 0 and g.locator('.rln path').count() >= 1)
     cb = g.locator('.rch.ln svg circle').last.bounding_box(); cr = g.locator('.rch').bounding_box()
     ok('the line runs to the right edge of the chart', abs(cb['x'] + cb['width'] / 2 - (cr['x'] + cr['width'])) < 1.5, (cb, cr))
     g.click('.rln'); g.tick(100); ok('the line button goes back to bars', g.locator('.rb').count() == 1)
-    g.click('.ric'); g.tick(100); ok('and back to volume, with no line button', g.locator('.rbox h2').first.inner_text() == 'Volume' and g.locator('.rln').count() == 0)
+    g.click('.ric'); g.tick(100); ok('and back to volume, with the line button greyed out', g.locator('.rbox h2').first.inner_text() == 'Volume' and g.locator('.rln').is_disabled())
     rc.click(); g.tick(100); ok('after 1y comes 1w when there is no All', rc.inner_text() == '1w')
     ok('no repeated max by test chart', g.locator('text=max by test').count() == 0)
     ok('progress has no next max test box', g.locator('.mid >> text=Next max test').count() == 0)
@@ -443,7 +440,7 @@ with sync_playwright() as p:
     ok('no errors with max test types', not g.errs, g.errs)
     # exercise details: max, goal, max tests and history from a name on Today; the rest on Progress
     g = page(); g.goto(URL + '?demo'); g.tick(900); g.click('nav >> text=Progress'); g.tick(300)
-    rc = g.locator('.rcyc:not(.ric)'); seen = [rc.inner_text()]
+    rc = g.locator('.rcyc:not(.ric):not(.rln)'); seen = [rc.inner_text()]
     for _ in range(5): rc.click(); g.tick(100); seen.append(rc.inner_text())
     ok('with over a year of history All comes after 1y', seen == ['1w', '1mo', '6mo', '1y', 'All', '1w'], seen)
     for _ in range(4): rc.click(); g.tick(100)
