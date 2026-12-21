@@ -464,6 +464,17 @@ with sync_playwright() as p:
     ok('the demo pills run past the edge', pl.bounding_box()['x'] + pl.bounding_box()['width'] > 402)
     pl.click(force=True); g.tick(800); bb = pl.bounding_box()
     ok('tapping a pill cut off at the edge scrolls it into view', bb['x'] + bb['width'] <= 402 - 8, bb)
+    g.click('nav >> text=History'); g.tick(300)
+    ok('History has no header strip and an Open any day row', g.locator('header.hw').count() == 1 and g.locator('label.hj #jump').count() == 1)
+    rows = g.evaluate("[...document.querySelectorAll('.hd')].slice(0,3).map(b=>[...b.querySelectorAll('.hl>.hc,.hl>.hm')].map(c=>Math.round(c.getBoundingClientRect().top)))")
+    ok('History: every exercise on its own row', all(len(r) == len(set(r)) for r in rows), rows)
+    tx = g.inner_text('.mid')
+    ok('History: weighted sets show reps/weight, bodyweight just reps', re.search(r'Curls\s+\d+/\d+, \d+/\d+', tx) and re.search(r'Push-ups\s+\d+, \d+', tx), tx[:400])
+    hm = g.locator('.hm').first
+    if hm.count():
+        tb, cb, plain = hm.locator('.ht').bounding_box(), hm.locator('.hc').bounding_box(), g.locator('.hl>.hc').first.bounding_box()
+        ok('History: max trophy sits outside the chip, lined up with the other chips', abs(tb['x'] - plain['x']) < 1 and cb['x'] > tb['x'] + tb['width'], (tb, cb, plain))
+    g.click('nav >> text=Progress'); g.tick(300)
     ok('a weight goal counts lb, not reps', '40 more lbs to reach 225 lbs' in ' '.join(g.inner_text('body').split()), g.inner_text('body')[:300])
     # weighted lifts are one rep max tests; an old log with reps-style curls moves over once
     old = json.loads(json.dumps(SEED)); del old['app/settings']['kv']

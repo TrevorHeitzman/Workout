@@ -88,6 +88,9 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - Tapping an exercise pill that is cut off at either edge slides the pills just enough to show it whole, 16 px in (`pkIn`; 22 Dec, he asked).
 - The exercise pills (and All goals) list every exercise in his workouts plus any removed one he has logged sets or a max for (19 Dec, he asked).
 
+**History tab**
+- 22 Dec (his pick after several rounds of mockups): no header strip (`header.hw`, like Today and Progress); an "Open any day" row (calendar icon, chevron, the date input laid invisibly over it, `#jump`); a card per week titled "This week" / "Last week" / "Dec 7 – 13" (20 px) with "N workouts" and the flame when the goal was met; each day (tap opens it on Today) lists its exercises as gradient chips (`grad(e)`), one exercise per row, never two side by side (he asked). A chip shows the name, then the sets: weighted lifts as reps/weight ("10/35, 10/35, 8/30"), bodyweight as reps only ("23, 23, 19"), timed with " sec". A max test is its own chip ("Push-ups 33", "Curls 55 lbs", "Pull-ups 12/+10") with a gold trophy outside it on the left, lined up with the start of the other chips (the chip moves right to make room). Chips that are too long wrap inside the chip. Old notes still show under a day.
+
 **Streaks**
 - Shown on the You tab (a row that opens the streak screen) and in the celebrations, not on Today.
 - Counted in weeks, not days. His goal is 2 sessions a week.
