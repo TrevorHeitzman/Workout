@@ -308,6 +308,9 @@ with sync_playwright() as p:
     ok('the chart button switches to max progress: title, best of the year and its unit', g.locator('.rbox h2').first.inner_text() == 'Max Reps' and g.locator('.rb').count() == 1, sub())
     ok('max progress bars show the best result of each month, not a sum', max(int(x.replace(',', '')) for x in g.locator('.rb s').all_inner_texts()) == int(g.locator('.rtot > b').inner_text().replace(',', '')))
     ok('max progress has no Best text', 'Best' not in sub(), sub())
+    seen = [rc.inner_text()]
+    for _ in range(2): rc.click(); g.tick(100); seen.append(rc.inner_text())
+    ok('max progress skips 1W and 1M: it cycles 6M and 1Y', seen == ['1Y', '6M', '1Y'], seen)
     g.click('.rln'); g.tick(100)
     ok('the line button shows a line chart on max progress', g.locator('.rch.ln path').count() >= 1 and g.locator('.rb').count() == 0 and g.locator('.rln path').count() >= 1)
     cb = g.locator('.rch.ln svg circle').last.bounding_box(); cr = g.locator('.rch').bounding_box()
