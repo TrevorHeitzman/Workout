@@ -248,7 +248,7 @@ with sync_playwright() as p:
 
     # progress: max tests as bars, no next max test box
     g = page(); g.click('nav >> text=Progress'); g.tick(300)
-    ok('Progress titles are all 22 px', set(g.eval_on_selector_all('.mid.pt h2', 'e=>e.map(x=>getComputedStyle(x).fontSize)')) == {'22px'})
+    ok('Progress titles are all 20 px', set(g.eval_on_selector_all('.mid.pt h2', 'e=>e.map(x=>getComputedStyle(x).fontSize)')) == {'20px'})
     ok('the goal bar is solid by default', g.locator('.gsol i').count() == 1 and g.locator('.gsg').count() == 0)
     g.click('nav >> text=You'); g.tick(200); g.select_option('#gb', 'seg'); g.tick(100); g.click('nav >> text=Progress'); g.tick(300)
     ok('You can switch the goal bar to steps, all the same width', g.locator('.gsol').count() == 0 and len(set(round(x, 1) for x in g.eval_on_selector_all('.gsg i', 'e=>e.map(x=>x.getBoundingClientRect().width)'))) == 1)
