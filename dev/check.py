@@ -476,6 +476,7 @@ with sync_playwright() as p:
         ok('History: max trophy sits outside the chip, lined up with the other chips', abs(tb['x'] - plain['x']) < 1 and cb['x'] > tb['x'] + tb['width'], (tb, cb, plain))
     ok('History: a beaten max shows its gain in green', g.locator('.hm .hup').count() >= 1 and g.locator('.hm .hup').first.inner_text().startswith('+'))
     ok('History: every month folds; only the current one starts open', g.locator('.hmc').count() >= 3 and g.locator('.hmc').first.locator('.hd, .hz').count() >= 1 and g.locator('.hmc').nth(1).locator('.hd').count() == 0 and 'reps' not in g.locator('.hmc .hsm').first.inner_text())
+    ok('History: only days still to come are outlined', g.locator('.hmc').nth(1).locator('.hstr i.fu').count() == 0)
     ok('History: month cards have a day strip', g.locator('.hmc').first.locator('.hstr i').count() >= 28)
     ok('History: a max with added weight says lbs', '12/+10 lbs' in g.inner_text('.mid') or '/+10 lbs' in g.inner_text('.mid'), g.inner_text('.mid')[:300])
     g.locator('.hmc .hmh').nth(1).click(); g.tick(300)
