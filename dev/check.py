@@ -478,6 +478,7 @@ with sync_playwright() as p:
     ok('History: every month folds; only the current one starts open', g.locator('.hmc').count() >= 3 and g.locator('.hmc').first.locator('.hd, .hz').count() >= 1 and g.locator('.hmc').nth(1).locator('.hd').count() == 0 and 'reps' not in g.locator('.hmc .hsm').first.inner_text())
     ok('History: month line is just the workout count', re.fullmatch(r'\d+ workouts?', g.locator('.hmc .hsm').first.inner_text().strip()) is not None, g.locator('.hmc .hsm').first.inner_text())
     ok('History: the date sits above the weekday', re.match(r'[A-Z][a-z]{2} \d+\n', g.locator('.hd > span').first.inner_text()) is not None, g.locator('.hd > span').first.inner_text())
+    ok('History: a dot marks today under the current month strip only', g.locator('.hstr i.td').count() == 1 and g.locator('.hmc').first.locator('.hstr i.td').count() == 1)
     ok('History: no outlined days in the strip', g.locator('.hstr i.fu').count() == 0)
     ok('History: month cards have a day strip', g.locator('.hmc').first.locator('.hstr i').count() >= 28)
     ok('History: a max with added weight says lbs', '12/+10 lbs' in g.inner_text('.mid') or '/+10 lbs' in g.inner_text('.mid'), g.inner_text('.mid')[:300])
