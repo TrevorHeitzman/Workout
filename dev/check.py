@@ -462,6 +462,8 @@ with sync_playwright() as p:
     ok('the data button cycles Volume, Pounds Lifted, One Rep Max for a weighted lift', seen == [('Pounds Lifted', 'lbs'), ('One Rep Max', 'lbs'), ('Volume', 'reps')], seen)
     g.click('.ric'); g.tick(100); rc.click(); g.tick(100); rc.click(); g.tick(100)
     nums = g.locator('.rb s').all_inner_texts()
+    ml = g.locator('.rmean').bounding_box(); cr = g.locator('.rch').bounding_box()
+    ok('a faint average line runs across the whole chart, under the numbers', ml and abs(ml['width'] - cr['width']) < 1 and g.evaluate("()=>+getComputedStyle(document.querySelector('.rmean')).zIndex < +getComputedStyle(document.querySelector('.rb s')).zIndex"), ml)
     ok('big numbers on the chart are shortened', nums and all(len(x) <= 5 for x in nums) and any(x.endswith('k') for x in nums), nums)
     g.click('.ric'); g.tick(100); g.click('.ric'); g.tick(100)
     hs = [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()]
