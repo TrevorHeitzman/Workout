@@ -90,6 +90,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 
 **History tab**
 - 22 Dec (his pick after several rounds of mockups): no header strip (`header.hw`, like Today and Progress); an "Open any day" row (calendar icon, chevron, the date input laid invisibly over it, `#jump`); a card per week titled "This week" / "Last week" / "Dec 7 – 13" (20 px) with "N workouts" and the flame when the goal was met; each day (tap opens it on Today) lists its exercises as gradient chips (`grad(e)`), one exercise per row, never two side by side (he asked). A chip shows the name, then the sets: weighted lifts as reps/weight ("10/35, 10/35, 8/30"), bodyweight as reps only ("23, 23, 19"), timed with " sec". A max test is its own chip ("Push-ups 33", "Curls 55 lbs", "Pull-ups 12/+10") with a gold trophy outside it on the left, lined up with the start of the other chips (the chip moves right to make room). Chips that are too long wrap inside the chip. Old notes still show under a day.
+- Proposed 22 Dec, shown to him, not yet approved (on the work branch, not on main): a green "+n" (`.hup`) right of a max chip that beat the test before (`lastMax`); "This week" always shows, with "No workouts yet" and a grey count when empty; only the last 12 weeks show, with a "Show more" button (`.hmore`, `S.hn`) adding 12 more.
 
 **Streaks**
 - Shown on the You tab (a row that opens the streak screen) and in the celebrations, not on Today.

@@ -474,6 +474,10 @@ with sync_playwright() as p:
     if hm.count():
         tb, cb, plain = hm.locator('.ht').bounding_box(), hm.locator('.hc').bounding_box(), g.locator('.hl>.hc').first.bounding_box()
         ok('History: max trophy sits outside the chip, lined up with the other chips', abs(tb['x'] - plain['x']) < 1 and cb['x'] > tb['x'] + tb['width'], (tb, cb, plain))
+    ok('History: a beaten max shows its gain in green', g.locator('.hm .hup').count() >= 1 and g.locator('.hm .hup').first.inner_text().startswith('+'))
+    ok('History: shows 12 weeks, then Show more adds 12', g.locator('.mid > .box:has(.hd), .mid > .box:has(.hz)').count() == 12 and g.locator('.hmore').count() == 1)
+    g.click('.hmore'); g.tick(300)
+    ok('History: Show more adds 12 weeks', g.locator('.mid > .box:has(.hd), .mid > .box:has(.hz)').count() == 24)
     g.click('nav >> text=Progress'); g.tick(300)
     ok('a weight goal counts lb, not reps', '40 more lbs to reach 225 lbs' in ' '.join(g.inner_text('body').split()), g.inner_text('body')[:300])
     # weighted lifts are one rep max tests; an old log with reps-style curls moves over once
