@@ -248,6 +248,8 @@ with sync_playwright() as p:
 
     # progress: max tests as bars, no next max test box
     g = page(); g.click('nav >> text=Progress'); g.tick(300)
+    ok('the chart starts on max', g.locator('.rbox h2').first.inner_text() == 'Max Reps' and g.locator('.rcyc:not(.ric):not(.rln)').inner_text() == '6M', g.locator('.rbox h2').first.inner_text())
+    g.click('.ric'); g.tick(100)
     ok('a picked goal has no outline', g.locator('.gz').first.evaluate("e=>getComputedStyle(e).boxShadow") == 'none')
     ok('progress is one page: no title, no Goals / Analytics switch', g.locator('header h1').count() == 0 and g.locator('.sg.ps').count() == 0)
     ok('one page order: goal card, volume chart, all goals', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Volume', 'All goals'], g.locator('.mid .box h2').all_inner_texts())
@@ -453,6 +455,7 @@ with sync_playwright() as p:
     ok('no errors with max test types', not g.errs, g.errs)
     # exercise details: max, goal, max tests and history from a name on Today; the rest on Progress
     g = page(); g.goto(URL + '?demo'); g.tick(900); g.click('nav >> text=Progress'); g.tick(300)
+    g.click('.ric'); g.tick(100)
     rc = g.locator('.rcyc:not(.ric):not(.rln)'); seen = [rc.inner_text()]
     for _ in range(5): rc.click(); g.tick(100); seen.append(rc.inner_text())
     ok('with over a year of history All comes after 1y', seen == ['1W', '1M', '6M', '1Y', 'All', '1W'], seen)
