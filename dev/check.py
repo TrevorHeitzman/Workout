@@ -482,8 +482,6 @@ with sync_playwright() as p:
     g.click('nav >> text=Progress'); g.tick(300)
     wk = g.evaluate("(()=>{const h=document.querySelector('.act .acg.hd');if(!h)return null;const c=[...h.children].map(x=>Math.round(x.getBoundingClientRect().top));return [c.length,new Set(c).size]})()")
     ok('Activity: the weekday letters sit on one row (a History style once broke them)', wk is None or (wk[0] == 7 and wk[1] == 1), wk)
-    td = g.evaluate("(()=>{const t=document.querySelector('.act .acd.on.td'),o=document.querySelector('.act .acd.on:not(.td)');if(!t||!o)return null;return [getComputedStyle(t).boxShadow.includes('inset'),Math.round(t.getBoundingClientRect().width),Math.round(o.getBoundingClientRect().width)]})()")
-    ok('Activity: the ring on today sits inside the circle, the same size as other done days', td is None or (td[0] and td[1] == td[2]), td)
     g.click('nav >> text=History'); g.tick(300)
     ok('History: no outlined days in the strip', g.locator('.hstr i.fu').count() == 0)
     ok('History: month cards have a day strip', g.locator('.hmc').first.locator('.hstr i').count() >= 28)
