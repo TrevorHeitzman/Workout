@@ -173,8 +173,9 @@ async function push(mo){if(busy[mo])return;busy[mo]=1;try{while(1){const ks=Obje
   try{await w()}catch(e){if(e?.code!=='unavailable')throw e;await new Promise(f=>setTimeout(f,900+Math.random()*600));await w()}
   months[mo]=1;ks.forEach(k=>{if(dirty[k]===ver[k])delete dirty[k]})}if(bad){bad=false;R()}}catch(e){bad=true;R()}busy[mo]=0}
 const retry=()=>{new Set(Object.keys(dirty).map(k=>k.slice(0,7))).forEach(push);if(cq)saveCfg()};
-function setDay(s,fn){const x=JSON.parse(JSON.stringify(rec(s)));x.s??={};x.m??={};fn(x);days[s]=x;dirty[s]=(dirty[s]||0)+1;push(s.slice(0,7))}
-let cb=0,cq=0;async function saveCfg(){cq=1;if(cb)return;cb=1;try{while(cq){cq=0;await db.doc('app/settings').set(JSON.parse(JSON.stringify(cfg)))}if(bad&&!Object.keys(dirty).length){bad=false;R()}}catch(e){cq=1;bad=true;R()}cb=0}
+function setDay(s,fn){const x=JSON.parse(JSON.stringify(rec(s)));x.s??={};x.m??={};fn(x);days[s]=x;chg++;dirty[s]=(dirty[s]||0)+1;push(s.slice(0,7))}
+let chg=0;
+let cb=0,cq=0;async function saveCfg(){chg++;cq=1;if(cb)return;cb=1;try{while(cq){cq=0;await db.doc('app/settings').set(JSON.parse(JSON.stringify(cfg)))}if(bad&&!Object.keys(dirty).length){bad=false;R()}}catch(e){cq=1;bad=true;R()}cb=0}
 const stamp=(s,x)=>{const t=type(s);x.x??=plan(s);if(t!=='train'||x.type)x.type=t};
 
 /* actions */
@@ -218,7 +219,7 @@ const offEx=e=>{e.off=true;saveCfg();const s=S.day;if(rec(s).x&&!sets(s,e.id).le
 const own=()=>{const n=S.txt.trim().slice(0,24);if(!n)return;const f=E().find(e=>e.name.toLowerCase()===n.toLowerCase());const used=E().map(e=>e.color);if(f)return addEx(f);const k=KIND(n),x={id:'x'+Date.now().toString(36),name:TC(n),color:Object.keys(COL).find(c=>!used.includes(c))||'gray',start:k==='lb'?8:k==='time'?30:10,goal:k==='reps'?30:0,pct:80,sets:3};setKind(x,k);addEx(x)};
 const setType=t=>{const s=S.day;setDay(s,x=>{x.type=t});S.sheet='';S.msg=null;S.t0=0;R()};
 const setGoal=n=>{const w=cfg.won??={};let k=sun(Object.keys(days).filter(did).sort()[0]||today());for(;k<sun(today());k=add(k,7))if(wkc(k)>=goal())w[k]=1;cfg.goal=num(goal()+n,1,7,1);saveCfg();R()};
-const go=(s,t)=>{S.day=s;S.tab='today';S.edit=null;S.wed=null;S.who='';S.msg=null;S.dk='';S.dx=0;if(mid)mid.scrollTop=0;R()},tab=t=>{if(t==='today'&&S.tab===t&&!S.det2)return go(today());S.tab=t;S.det2=null;S.dall=0;S.sheet='';S.edit=null;S.wed=null;R();if(mid)mid.scrollTop=0};
+const keepP=()=>{if(S.tab==='progress'&&mid&&!S.det2){const k=$('.pick');S.psc={y:mid.scrollTop,x:k?k.scrollLeft:0,c:chg}}},go=(s,t)=>{keepP();S.day=s;S.tab='today';S.edit=null;S.wed=null;S.who='';S.msg=null;S.dk='';S.dx=0;if(mid)mid.scrollTop=0;R()},tab=t=>{if(t==='today'&&S.tab===t&&!S.det2)return go(today());const back=t==='progress'&&S.tab!=='progress'&&S.psc&&S.psc.c===chg?S.psc:null;keepP();S.tab=t;S.det2=null;S.dall=0;S.sheet='';S.edit=null;S.wed=null;R();if(mid)mid.scrollTop=back?back.y:0;if(back){const k=$('.pick');if(k)k.scrollLeft=back.x}};
 const setS=o=>{Object.assign(S,o);R()};
 
 /* swipe left to remove, hold a day to change it */
