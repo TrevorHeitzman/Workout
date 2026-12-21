@@ -329,10 +329,10 @@ with sync_playwright() as p:
     rc.click(); g.tick(100); ok('after 1y comes 1w when there is no All', rc.inner_text() == '1W')
     ok('no repeated max by test chart', g.locator('text=max by test').count() == 0)
     ok('progress has no next max test box', g.locator('.mid >> text=Next max test').count() == 0)
-    ok('progress has no separate max test chart: the trophy button on the chart shows max', g.locator('.mtc').count() == 0 and g.locator('.box h2').first.inner_text() == 'Goal' and g.locator('.pick [aria-pressed=true]').inner_text() == 'Push-ups')
+    ok('progress has no separate max test chart: the trophy button on the chart shows max', g.locator('.mtc').count() == 0 and g.locator('.box h2').first.inner_text() == 'Push-ups')
     ok('goal half circles are solid arcs', g.locator('.gz path').count() >= 4)
     g.locator('.gz').nth(1).click(); g.tick(400)
-    ok('tapping a goal opens that exercise', g.locator('.pick [aria-pressed=true]').inner_text() == 'Pull-ups', g.locator('.pick [aria-pressed=true]').inner_text())
+    ok('tapping a goal opens that exercise', g.locator('.box h2').first.inner_text() == 'Pull-ups', g.locator('.box h2').first.inner_text())
     ok('no errors on progress', not g.errs, g.errs); g.close()
 
     # progress lists every exercise he has done, even one removed from his workouts; the chart dates start at the first test
