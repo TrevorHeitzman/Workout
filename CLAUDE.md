@@ -50,6 +50,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - The goal card's title is the exercise name: "Goal" was tried 22 Dec and undone at his request.
 - Progress titles (goal card name, chart title `.rtt`, All goals) are all 20 px (22 Dec, he asked; 22 for a moment before).
 - The goal card's progress bar is solid by default (22 Dec, he asked). In You, a Progress box has "Goal bar": Solid or Steps (`cfg.gb`='seg'), Steps being the old segmented bar (a bar per rep, up to 50), now with every segment the same width (`Segs`). Round steps (1/2/5/10 per bar) were shown and liked but not chosen.
+- Exercise names have a capital on every word ("Bench Press", "Hammer Curls"; 22 Dec, he asked). `TC()` does it when one is typed, and a one-time pass (`cfg.tc`) fixed existing names. Hyphenated words keep one capital ("Push-ups").
 - Max type titles are in title case: "One Rep Max", "Max Reps", "Longest Hold" (22 Dec, he asked).
 
 **Training**
@@ -105,7 +106,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 
 localStorage key `workout-tracker-v1`, a map of documents. Never rename the key or drop old fields: his only copy is on the phone.
 
-- `app/settings`: `{start, name, goal, testWeeks, ex:[{id,name,color,goal,pct,sets,start?,sec?,mk?,kd?,off?,wt?}], won:{weekSunday:1}, cel, ease, kv?}`
+- `app/settings`: `{start, name, goal, testWeeks, ex:[{id,name,color,goal,pct,sets,start?,sec?,mk?,kd?,off?,wt?}], won:{weekSunday:1}, cel, ease, kv?, tc?, gb?}`
 - `log/YYYY-MM`: `{days:{"YYYY-MM-DD":{s:{exerciseId:[reps]}, w?:{exerciseId:[lb per set, 0 = bodyweight]}, m:{exerciseId:max}, mw?:{exerciseId:lb added on a max test}, n?:{exerciseId:sets that day}, t?:{exerciseId:[target reps per set]}, x:[exercises that day], type:"train"|"max"|"rest"}}}`
 - `wt` is the exercise's current weight in lb (missing or 0 = bodyweight). Older sets have no `w`: they show the current weight.
 - Demo mode (19 Dec, he asked for mock progress data): opening the site with `?demo` uses a separate key, `workout-tracker-demo`, filled with made-up data (5 years since 20 Dec, he asked; was 16 weeks: a slow climb with a few dips, two breaks and some skipped weeks, ending on the same last five tests; 5 exercises: curls and bench press as one rep maxes, a timed plank). It is re-made when its `dv` (demo version, now 3) is different; curls train at 30 to 40 lb so the estimated max fits the tests. The real log is never read or written. In the Home Screen app it is switched on from You ("Show demo data", sets `workout-demo`=1; a "Demo data is on" box then sits at the top of You with "Back to my log"). To start the demo over, clear that key.

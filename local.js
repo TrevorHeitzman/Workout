@@ -3,7 +3,7 @@
 // ?demo: a separate made-up log to try the app with. The real log is never read or written.
 if(DEMO&&D['app/settings']?.dv!==3){const z=n=>String(n).padStart(2,'0'),ds=t=>t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate()),now=new Date();now.setHours(12,0,0,0);
  const NW=260,NC=NW/4+1,sun=new Date(now);sun.setDate(sun.getDate()-sun.getDay()-7*NW);let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
- const ex=[{id:'pushups',name:'Push-ups',color:'red',goal:50,pct:80,sets:3},{id:'pullups',name:'Pull-ups',color:'blue',goal:20,pct:80,sets:3},{id:'curls',name:'Curls',color:'purple',goal:70,pct:80,sets:3,wt:30,mk:'lb',start:10},{id:'bench',name:'Bench press',color:'gold',goal:225,pct:80,sets:3,mk:'lb',start:8,wt:155},{id:'plank',name:'Plank',color:'teal',goal:180,pct:80,sets:3,sec:1}];
+ const ex=[{id:'pushups',name:'Push-ups',color:'red',goal:50,pct:80,sets:3},{id:'pullups',name:'Pull-ups',color:'blue',goal:20,pct:80,sets:3},{id:'curls',name:'Curls',color:'purple',goal:70,pct:80,sets:3,wt:30,mk:'lb',start:10},{id:'bench',name:'Bench Press',color:'gold',goal:225,pct:80,sets:3,mk:'lb',start:8,wt:155},{id:'plank',name:'Plank',color:'teal',goal:180,pct:80,sets:3,sec:1}];
  const L={pushups:[22,26,29,28,33],pullups:[6,7,9,10,12],curls:[40,45,45,50,55],bench:[155,165,175,175,185],plank:[60,75,90,100,120]},S0={pushups:8,pullups:1,curls:20,bench:95,plank:20},
   LW={curls:[30,30,35,35,40],bench:[125,135,140,145,155]},W0={curls:15,bench:65},mx={},wt={},mw={pullups:[]};
  // five years of maxes: a slow climb with a few dips, ending on the last five tests

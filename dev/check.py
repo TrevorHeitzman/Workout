@@ -18,7 +18,7 @@ KEY = 'workout-tracker-v1'
 
 ex = lambda i, n, c, g: dict(id=i, name=n, color=c, goal=g, pct=80, sets=3)
 SEED = {'app/settings': {'ex': [ex('pushups', 'Push-ups', 'red', 50), ex('pullups', 'Pull-ups', 'blue', 20), ex('curls', 'Curls', 'purple', 25)],
-                         'goal': 2, 'name': 'Sam', 'plan': [], 'start': '2030-04-01', 'testWeeks': 4, 'won': {}, 'kv': 1},
+                         'goal': 2, 'name': 'Sam', 'plan': [], 'start': '2030-04-01', 'testWeeks': 4, 'won': {}, 'kv': 1, 'tc': 1},
         'log/2030-04': {'days': {'2030-04-07': {'type': 'max', 's': {}, 'm': {'pushups': 20, 'pullups': 5, 'curls': 10}},
                                  '2030-04-09': {'type': 'train', 's': {'pushups': [16, 16, 16], 'pullups': [4, 4]}, 'm': {}}}}}
 WED = dt.datetime(2030, 4, 17, 18, tzinfo=dt.timezone.utc)   # a Wednesday, 1 pm in Chicago
@@ -356,8 +356,9 @@ with sync_playwright() as p:
     ok('no errors without a goal', not g.errs, g.errs); g.close()
 
     # max tests: weight on rep maxes, weight-only maxes, and goals as 29/100
-    S6 = json.loads(json.dumps(SEED)); S6['app/settings']['ex'].append(ex('bench', 'Bench press', 'slate', 225)); S6['app/settings']['ex'][-1]['mk'] = 'lb'
+    S6 = json.loads(json.dumps(SEED)); del S6['app/settings']['tc']; S6['app/settings']['ex'].append(ex('bench', 'bench press', 'slate', 225)); S6['app/settings']['ex'][-1]['mk'] = 'lb'
     g = page(S6); hold(g, g.locator('.week button.now')); g.tick(300); g.locator('.it >> text=Max test').click(); g.tick(300); shot(g, '6b max test with weight')
+    ok('exercise names get a capital on every word, once, saved', 'Bench Press' in g.inner_text('body') and 'bench press' not in g.inner_text('body'))
     ok('max test cards look like training cards', g.locator('.card.one.nb').count() == 4 and g.locator('.segs.mx').count() == 4)
     ok('max cards show the number to beat above the bar and the weight below', g.locator('.segs.mx b').first.inner_text() == '20' and g.locator('.wts button').first.inner_text() == 'BW' and g.locator('.wts button').nth(3).inner_text() == 'lbs')
     g.locator('.segs.mx button').nth(1).click(); g.tick(200)
@@ -432,10 +433,10 @@ with sync_playwright() as p:
     g.goto(URL + '?demo'); g.tick(900)
     dm = json.loads(g.evaluate("localStorage.getItem('workout-tracker-demo')") or '{}')
     ok('demo mode fills its own log', len(dm.get('app/settings', {}).get('ex', [])) == 5 and sum(k.startswith('log/') for k in dm) >= 3)
-    ok('demo mode leaves the real log alone', g.evaluate(f"localStorage.getItem('{KEY}')") == real and 'Bench press' in g.inner_text('body'))
+    ok('demo mode leaves the real log alone', g.evaluate(f"localStorage.getItem('{KEY}')") == real and 'Bench Press' in g.inner_text('body'))
     g.click('nav >> text=Progress'); g.tick(400)
     ok('demo Progress shows its goals without errors', g.locator('.gz').count() >= 5 and not g.errs, str(g.errs))
-    g.locator('.pick button', has_text='Bench press').click(); g.tick(300)
+    g.locator('.pick button', has_text='Bench Press').click(); g.tick(300)
     ok('a weight goal counts lb, not reps', '40 more lbs to reach 225 lbs' in ' '.join(g.inner_text('body').split()), g.inner_text('body')[:300])
     # weighted lifts are one rep max tests; an old log with reps-style curls moves over once
     old = json.loads(json.dumps(SEED)); del old['app/settings']['kv']
@@ -454,9 +455,9 @@ with sync_playwright() as p:
     g.click('nav >> text=Today'); g.tick(200)
     for n, want in (('Hammer curls', 'lb'), ('Wall sit', 'time'), ('Burpees', 'reps')):
         g.locator('.fab, [aria-label="Add exercise"]').first.click(); g.tick(300); g.fill('#own', n); g.click('text=Add >> nth=-1'); g.tick(400)
-        x = [e for e in db(g)['app/settings']['ex'] if e['name'] == n]
+        x = [e for e in db(g)['app/settings']['ex'] if e['name'] == n.title()]
         got = x and ('time' if x[0].get('sec') else x[0].get('mk', 'reps'))
-        ok(f'a new "{n}" gets the right max test type', got == want, x)
+        ok(f'a new "{n}" gets the right max test type and a capital on every word', got == want, x)
     ok('no errors with max test types', not g.errs, g.errs)
     # exercise details: max, goal, max tests and history from a name on Today; the rest on Progress
     g = page(); g.goto(URL + '?demo'); g.tick(900); g.click('nav >> text=Progress'); g.tick(300)
@@ -498,11 +499,11 @@ with sync_playwright() as p:
     # the You tab switch does the same inside the Home Screen app
     g = page(); real = g.evaluate(f"localStorage.getItem('{KEY}')")
     g.click('nav >> text=You'); g.tick(200); g.click('text=Show demo data'); g.wait_for_timeout(600); g.tick(900)
-    ok('You tab switches to demo data', 'Bench press' in g.inner_text('body') and g.evaluate(f"localStorage.getItem('{KEY}')") == real)
+    ok('You tab switches to demo data', 'Bench Press' in g.inner_text('body') and g.evaluate(f"localStorage.getItem('{KEY}')") == real)
     g.click('nav >> text=You'); g.tick(200)
     ok('demo shows it is on at the top of You', g.locator('.box:visible').first.inner_text().strip().startswith('Demo data is on'), g.locator('.box:visible').first.inner_text()[:80])
     g.click('text=Back to my log'); g.wait_for_timeout(600); g.tick(900)
-    ok('Back to my log brings the real log back', 'Bench press' not in g.inner_text('body') and g.evaluate("localStorage.getItem('workout-demo')") is None, str(g.errs))
+    ok('Back to my log brings the real log back', 'Bench Press' not in g.inner_text('body') and g.evaluate("localStorage.getItem('workout-demo')") is None, str(g.errs))
     b.close()
 
 W, H = 300, 606; sheet = Image.new('RGB', (W * 7, H * ((len(pics) + 6) // 7)), 'gray')
