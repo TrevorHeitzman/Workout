@@ -261,6 +261,8 @@ with sync_playwright() as p:
     ok('activity shows the month and year, with no workout count line', g.locator('.act .amn b').inner_text() == 'April 2030' and 'workouts this month' not in g.locator('.act').inner_text(), g.locator('.act .amn b').inner_text())
     ok('activity: next month is off on this month', g.locator('.act [aria-label="Next month"]').is_disabled())
     pb, nb = g.locator('.act [aria-label="Previous month"]').bounding_box(), g.locator('.act [aria-label="Next month"]').bounding_box()
+    cx = g.evaluate('''()=>[...document.querySelectorAll(".amn button")].map(b=>{const r=b.getBoundingClientRect(),q=b.querySelector("path").getBoundingClientRect();return (q.x+q.width/2)-(r.x+r.width/2)})''')
+    ok('activity arrows are optically centred: each nudged 1 pt toward its point', abs(cx[0] + 1) < .1 and abs(cx[1] - 1) < .1, cx)
     ok('activity arrows sit together after the month, same size as the chart buttons', 0 < nb['x'] - (pb['x'] + pb['width']) <= 10 and round(pb['width']) == 36 and g.locator('.act .amn b').bounding_box()['x'] < pb['x'], (pb, nb))
     dd = g.locator('.act .acd.on').first; lab = dd.get_attribute('aria-label')[5:]
     dd.click(); g.tick(300)
