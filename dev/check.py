@@ -257,7 +257,14 @@ with sync_playwright() as p:
     g.click('.ric'); g.tick(100)
     ok('a picked goal has no outline', g.locator('.gz').first.evaluate("e=>getComputedStyle(e).boxShadow") == 'none')
     ok('progress is one page: no title, no Goals / Analytics switch', g.locator('header h1').count() == 0 and g.locator('.sg.ps').count() == 0)
-    ok('one page order: goal card, volume chart, all goals', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Volume', 'All goals'], g.locator('.mid .box h2').all_inner_texts())
+    ok('one page order: goal card, volume chart, activity, all goals', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Volume', 'Activity', 'All goals'], g.locator('.mid .box h2').all_inner_texts())
+    ok('activity shows the month and year, with no workout count line', g.locator('.act .amn b').inner_text() == 'April 2030' and 'workouts this month' not in g.locator('.act').inner_text(), g.locator('.act .amn b').inner_text())
+    ok('activity: next month is off on this month', g.locator('.act [aria-label="Next month"]').is_disabled())
+    dd = g.locator('.act .acd.on').first; lab = dd.get_attribute('aria-label')[5:]
+    dd.click(); g.tick(300)
+    ok('tapping a workout day on the calendar opens it on Today', g.locator('nav [aria-current=page]').inner_text().strip() == 'Today' and g.locator('.week button.sel').get_attribute('aria-label').startswith(lab), (lab, g.locator('.week button.sel').get_attribute('aria-label')))
+    ok('days without a workout are not buttons', g.locator('.act i.acd').count() == 0)
+    g.click('nav >> text=Progress'); g.tick(300)
     # volume chart: title outside the box, a button that cycles 1w / 1mo / 6mo / 1y / All, bars or a line, average line
     ok('volume title sits inside its box, the same size as the other box titles', g.locator('.rbox h2').first.inner_text() == 'Volume' and g.locator('h2.oth').count() == 0)
     hb, bb_ = g.locator('.rbox h2').first.bounding_box(), g.locator('.rbox .ric').bounding_box()
@@ -481,7 +488,7 @@ with sync_playwright() as p:
     ok('big numbers on the chart are shortened', nums and all(len(x) <= 5 for x in nums) and any(x.endswith('k') for x in nums), nums)
     g.click('.ric'); g.tick(100); g.click('.ric'); g.tick(100)
     hs = [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()]
-    ok('Progress shows Volume then All goals', hs[1:3] == ['Volume', 'All goals'] and g.locator('.dst:not(.in)').count() == 1 and g.locator('.dhero').count() == 0, (hs, g.locator('.dst').count(), g.locator('.dhero').count()))
+    ok('Progress shows Volume then All goals', hs[1:4] == ['Volume', 'Activity', 'All goals'] and g.locator('.dst:not(.in)').count() == 1 and g.locator('.dhero').count() == 0, (hs, g.locator('.dst').count(), g.locator('.dhero').count()))
     st = g.locator('.dst.bx').inner_text()
     ok('the stats box under the chart is a card with sessions, sets and the next max test, no lbs lifted', 'next max test' in st and 'sets' in st and 'lbs lifted' not in st, st)
     g.click('nav >> text=You'); g.tick(200); g.select_option('#cl', 'line'); g.tick(100); g.click('nav >> text=Progress'); g.tick(300)
