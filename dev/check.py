@@ -436,7 +436,10 @@ with sync_playwright() as p:
     ok('demo mode leaves the real log alone', g.evaluate(f"localStorage.getItem('{KEY}')") == real and 'Bench Press' in g.inner_text('body'))
     g.click('nav >> text=Progress'); g.tick(400)
     ok('demo Progress shows its goals without errors', g.locator('.gz').count() >= 5 and not g.errs, str(g.errs))
-    g.locator('.pick button', has_text='Bench Press').click(); g.tick(300)
+    g.evaluate("document.querySelector('.pick').scrollLeft=0"); g.tick(50); pl = g.locator('.pick button', has_text='Bench Press')
+    ok('the demo pills run past the edge', pl.bounding_box()['x'] + pl.bounding_box()['width'] > 402)
+    pl.click(force=True); g.tick(800); bb = pl.bounding_box()
+    ok('tapping a pill cut off at the edge scrolls it into view', bb['x'] + bb['width'] <= 402 - 8, bb)
     ok('a weight goal counts lb, not reps', '40 more lbs to reach 225 lbs' in ' '.join(g.inner_text('body').split()), g.inner_text('body')[:300])
     # weighted lifts are one rep max tests; an old log with reps-style curls moves over once
     old = json.loads(json.dumps(SEED)); del old['app/settings']['kv']
