@@ -256,10 +256,10 @@ with sync_playwright() as p:
     hb, bb_ = g.locator('.rbox h2').first.bounding_box(), g.locator('.rbox .ric').bounding_box()
     ok('the chart buttons sit on the title row, top right', abs((hb['y'] + hb['height'] / 2) - (bb_['y'] + bb_['height'] / 2)) < 2, (hb, bb_))
     rc = g.locator('.rcyc:not(.ric):not(.rln)'); seen = [rc.inner_text()]
-    for _ in range(4): rc.click(); g.tick(100); seen.append(rc.inner_text())
-    ok('with under a year of history the button cycles 1w, 1mo, 6mo, 1y, then back (no All)', seen == ['1W', '1M', '6M', '1Y', '1W'], seen)
+    for _ in range(5): rc.click(); g.tick(100); seen.append(rc.inner_text())
+    ok('with under a year of history the button cycles 1w, 1mo, 3mo, 6mo, 1y, then back (no All)', seen == ['1W', '1M', '3M', '6M', '1Y', '1W'], seen)
     ws_ = set()
-    for _ in range(4):
+    for _ in range(5):
         ws_.add(round(rc.bounding_box()['width'])); rc.click(); g.tick(80)
     ok('the period button keeps the same width for every period', len(ws_) == 1, ws_)
     sub = lambda: g.locator('.rbox .rsub').inner_text()
@@ -291,6 +291,7 @@ with sync_playwright() as p:
     g.mouse.move(X(3), y, steps=6); g.tick(50)
     ok('sliding on over an empty week keeps the last pick', sub() == 'Apr 4 – 10', sub())
     g.mouse.up(); g.tick(50)
+    rc.click(); g.tick(100); ok('3mo has a bar per week for 13 weeks, with 4 dates', g.locator('.rb > div').count() == 13 and len(g.locator('.rx span').all_inner_texts()) == 4 and sub().endswith('Apr 17'), (sub(), g.locator('.rx span').all_inner_texts()))
     rc.click(); g.tick(100); ok('6mo has a bar per month', g.locator('.rb > div').count() == 6 and ' – Apr 2030' in sub(), sub())
     rc.click(); g.tick(100); ok('1y has a bar per month', g.locator('.rb > div').count() == 12)
     ok('the chart has no average line', g.locator('.rch u').count() == 0)
@@ -309,8 +310,8 @@ with sync_playwright() as p:
     ok('max progress bars show the best result of each month, not a sum', max(int(x.replace(',', '')) for x in g.locator('.rb s').all_inner_texts()) == int(g.locator('.rtot > b').inner_text().replace(',', '')))
     ok('max progress has no Best text', 'Best' not in sub(), sub())
     seen = [rc.inner_text()]
-    for _ in range(2): rc.click(); g.tick(100); seen.append(rc.inner_text())
-    ok('max progress skips 1W and 1M: it cycles 6M and 1Y', seen == ['1Y', '6M', '1Y'], seen)
+    for _ in range(3): rc.click(); g.tick(100); seen.append(rc.inner_text())
+    ok('max progress skips 1W and 1M: it cycles 3M, 6M and 1Y', seen == ['1Y', '3M', '6M', '1Y'], seen)
     g.click('.rln'); g.tick(100)
     ok('the line button shows a line chart on max progress', g.locator('.rch.ln path').count() >= 1 and g.locator('.rb').count() == 0 and g.locator('.rln path').count() >= 1)
     cb = g.locator('.rch.ln svg circle').last.bounding_box(); cr = g.locator('.rch').bounding_box()
@@ -450,9 +451,9 @@ with sync_playwright() as p:
     # exercise details: max, goal, max tests and history from a name on Today; the rest on Progress
     g = page(); g.goto(URL + '?demo'); g.tick(900); g.click('nav >> text=Progress'); g.tick(300)
     rc = g.locator('.rcyc:not(.ric):not(.rln)'); seen = [rc.inner_text()]
-    for _ in range(5): rc.click(); g.tick(100); seen.append(rc.inner_text())
-    ok('with over a year of history All comes after 1y', seen == ['1W', '1M', '6M', '1Y', 'All', '1W'], seen)
-    for _ in range(4): rc.click(); g.tick(100)
+    for _ in range(6): rc.click(); g.tick(100); seen.append(rc.inner_text())
+    ok('with over a year of history All comes after 1y', seen == ['1W', '1M', '3M', '6M', '1Y', 'All', '1W'], seen)
+    for _ in range(5): rc.click(); g.tick(100)
     yrs = g.locator('.rx span').all_inner_texts()
     ok('All shows a bar per year', len(yrs) == 6 and all(len(y) == 4 and y.isdigit() for y in yrs) and g.locator('.rbox .rsub').inner_text().startswith('Since '), (yrs, g.locator('.rbox .rsub').inner_text()))
     rc.click(); g.tick(100)
