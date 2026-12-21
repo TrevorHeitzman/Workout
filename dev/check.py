@@ -250,7 +250,7 @@ with sync_playwright() as p:
     g = page(); g.click('nav >> text=Progress'); g.tick(300)
     ok('a picked goal has no outline', g.locator('.gz').first.evaluate("e=>getComputedStyle(e).boxShadow") == 'none')
     ok('progress is one page: no title, no Goals / Analytics switch', g.locator('header h1').count() == 0 and g.locator('.sg.ps').count() == 0)
-    ok('one page order: goal and max chart, reps each week, the exercise details, all goals, training activity', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Volume', 'Last time', 'Records', 'All goals', 'Training activity'], g.locator('.mid .box h2').all_inner_texts())
+    ok('one page order: goal and max chart, reps each week, the exercise details, all goals, training activity', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Volume', 'All goals'], g.locator('.mid .box h2').all_inner_texts())
     # volume chart: title outside the box, a button that cycles 1w / 1mo / 6mo / 1y / All, bars or a line, average line
     ok('volume title sits inside its box, the same size as the other box titles', g.locator('.rbox h2').first.inner_text() == 'Volume' and g.locator('h2.oth').count() == 0)
     hb, bb_ = g.locator('.rbox h2').first.bounding_box(), g.locator('.rbox .ric').bounding_box()
@@ -465,8 +465,8 @@ with sync_playwright() as p:
     ok('big numbers on the chart are shortened', nums and all(len(x) <= 5 for x in nums) and any(x.endswith('k') for x in nums), nums)
     g.click('.ric'); g.tick(100); g.click('.ric'); g.tick(100)
     hs = [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()]
-    ok('Progress shows last time and records (no Strength or Pounds lifted cards)', hs[1:5] == ['Volume', 'Last time', 'Records', 'All goals'] and g.locator('.dst:not(.in)').count() == 1 and g.locator('.dhero').count() == 0, (hs, g.locator('.dst').count(), g.locator('.dhero').count()))
-    ok('records list best max test, heaviest set, best set, estimated max', [x.strip() for x in g.locator('.drc .g b').all_inner_texts()] == ['Best max test', 'Heaviest set', 'Best set', 'Estimated max'], g.locator('.drc .g b').all_inner_texts())
+    ok('Progress shows Volume then All goals', hs[1:3] == ['Volume', 'All goals'] and g.locator('.dst:not(.in)').count() == 1 and g.locator('.dhero').count() == 0, (hs, g.locator('.dst').count(), g.locator('.dhero').count()))
+    ok('no Last time, Records or Training activity on Progress', not any(h in hs for h in ('Last time', 'Records', 'Training activity')), hs)
     ok('no Strength or Pounds lifted cards on Progress', 'Strength' not in hs and 'Pounds lifted' not in hs, hs)
     g.locator('.pick button', has_text='Push-ups').click(); g.tick(300)
     y0 = g.locator('.pick').bounding_box()['y']; g.evaluate("()=>{const m=[...document.querySelectorAll('.mid')].find(x=>x.offsetParent);m.scrollTop=600}"); g.tick(100)
