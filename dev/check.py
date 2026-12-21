@@ -266,6 +266,7 @@ with sync_playwright() as p:
     ok('activity arrows sit together, same size as the chart buttons', 0 < nb['x'] - (pb['x'] + pb['width']) <= 10 and round(pb['width']) == 36 , (pb, nb))
     mo, ab = g.locator('.act .amo'), g.locator('.act').bounding_box()
     ok('the month sits in the header row, between the title and the arrows', abs((mo.bounding_box()['y'] + mo.bounding_box()['height'] / 2) - (pb['y'] + pb['height'] / 2)) < 2 and mo.bounding_box()['x'] + mo.bounding_box()['width'] < pb['x'] - 4 and mo.bounding_box()['x'] > g.locator('.act h2').bounding_box()['x'] + g.locator('.act h2').bounding_box()['width'] + 4, mo.bounding_box())
+    ok('activity buttons are lifted 0.75 pt so they line up with the title and month text', 'matrix(1, 0, 0, 1, 0, -0.75)' == g.evaluate("getComputedStyle(document.querySelector('.act .amn')).transform"))
     ok('the month is centred on the card', abs(g.evaluate("(()=>{const b=document.querySelector('.act .amo'),r=document.createRange();r.selectNodeContents(b);const t=r.getBoundingClientRect(),a=document.querySelector('.act').getBoundingClientRect();return (t.x+t.width/2)-(a.x+a.width/2)})()")) < 1)
     dd = g.locator('.act .acd.on').first; lab = dd.get_attribute('aria-label')[5:]
     dd.click(); g.tick(300)
