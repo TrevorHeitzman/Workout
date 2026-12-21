@@ -260,6 +260,8 @@ with sync_playwright() as p:
     ok('one page order: goal card, volume chart, activity, all goals', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Volume', 'Activity', 'All goals'], g.locator('.mid .box h2').all_inner_texts())
     ok('activity shows the month and year, with no workout count line', g.locator('.act .amn b').inner_text() == 'April 2030' and 'workouts this month' not in g.locator('.act').inner_text(), g.locator('.act .amn b').inner_text())
     ok('activity: next month is off on this month', g.locator('.act [aria-label="Next month"]').is_disabled())
+    pb, nb = g.locator('.act [aria-label="Previous month"]').bounding_box(), g.locator('.act [aria-label="Next month"]').bounding_box()
+    ok('activity arrows sit together after the month, same size as the chart buttons', 0 < nb['x'] - (pb['x'] + pb['width']) <= 10 and round(pb['width']) == 36 and g.locator('.act .amn b').bounding_box()['x'] < pb['x'], (pb, nb))
     dd = g.locator('.act .acd.on').first; lab = dd.get_attribute('aria-label')[5:]
     dd.click(); g.tick(300)
     ok('tapping a workout day on the calendar opens it on Today', g.locator('nav [aria-current=page]').inner_text().strip() == 'Today' and g.locator('.week button.sel').get_attribute('aria-label').startswith(lab), (lab, g.locator('.week button.sel').get_attribute('aria-label')))
