@@ -265,7 +265,8 @@ with sync_playwright() as p:
     ok('activity arrows are optically centred: each nudged 1 pt toward its point', abs(cx[0] + 1) < .1 and abs(cx[1] - 1) < .1, cx)
     ok('activity arrows sit together, same size as the chart buttons', 0 < nb['x'] - (pb['x'] + pb['width']) <= 10 and round(pb['width']) == 36 , (pb, nb))
     mo, ab = g.locator('.act .amo'), g.locator('.act').bounding_box()
-    ok('the month is centred above the calendar', abs(g.evaluate("(()=>{const b=document.querySelector('.act .amo'),r=document.createRange();r.selectNodeContents(b);const t=r.getBoundingClientRect(),a=document.querySelector('.act').getBoundingClientRect();return (t.x+t.width/2)-(a.x+a.width/2)})()")) < 1)
+    ok('the month sits in the header row, between the title and the arrows', abs((mo.bounding_box()['y'] + mo.bounding_box()['height'] / 2) - (pb['y'] + pb['height'] / 2)) < 2 and mo.bounding_box()['x'] + mo.bounding_box()['width'] < pb['x'] - 4 and mo.bounding_box()['x'] > g.locator('.act h2').bounding_box()['x'] + g.locator('.act h2').bounding_box()['width'] + 4, mo.bounding_box())
+    ok('the month is centred on the card', abs(g.evaluate("(()=>{const b=document.querySelector('.act .amo'),r=document.createRange();r.selectNodeContents(b);const t=r.getBoundingClientRect(),a=document.querySelector('.act').getBoundingClientRect();return (t.x+t.width/2)-(a.x+a.width/2)})()")) < 1)
     dd = g.locator('.act .acd.on').first; lab = dd.get_attribute('aria-label')[5:]
     dd.click(); g.tick(300)
     ok('tapping a workout day on the calendar opens it on Today', g.locator('nav [aria-current=page]').inner_text().strip() == 'Today' and g.locator('.week button.sel').get_attribute('aria-label').startswith(lab), (lab, g.locator('.week button.sel').get_attribute('aria-label')))
