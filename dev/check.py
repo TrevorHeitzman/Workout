@@ -484,6 +484,10 @@ with sync_playwright() as p:
     ok('History: the current month folds too', g.locator('.hmc').first.locator('.hd, .hz').count() == 0)
     g.click('nav >> text=Progress'); g.tick(300)
     ok('a weight goal counts lb, not reps', '40 more lbs to reach 225 lbs' in ' '.join(g.inner_text('body').split()), g.inner_text('body')[:300])
+    one = g.evaluate("""(()=>{const k=JSON.parse(localStorage.getItem('workout-tracker-demo'));const m=Object.keys(k).filter(x=>x.startsWith('log/')).sort().pop();const d=Object.keys(k[m].days).filter(x=>k[m].days[x].s&&k[m].days[x].s.curls).sort().pop();k[m].days[d].s.curls=[1,8];k[m].days[d].w=k[m].days[d].w||{};k[m].days[d].w.curls=[45,35];localStorage.setItem('workout-tracker-demo',JSON.stringify(k));return d})()""")
+    g.reload(); g.tick(900); g.click('nav >> text=History'); g.tick(300)
+    hb = g.evaluate("[...document.querySelectorAll('.hc')].filter(c=>c.textContent.startsWith('Curls')&&c.textContent.includes('1/45')).map(c=>[...c.querySelectorAll('b')].map(b=>b.textContent))")
+    ok('History: a single-rep set makes its weight the bold part', any('45' in b and '1' not in b for b in hb), hb)
     # weighted lifts are one rep max tests; an old log with reps-style curls moves over once
     old = json.loads(json.dumps(SEED)); del old['app/settings']['kv']
     g = page(old); cu = [e for e in db(g)['app/settings']['ex'] if e['id'] == 'curls'][0]
