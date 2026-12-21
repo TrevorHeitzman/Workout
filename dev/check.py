@@ -250,7 +250,7 @@ with sync_playwright() as p:
     g = page(); g.click('nav >> text=Progress'); g.tick(300)
     ok('a picked goal has no outline', g.locator('.gz').first.evaluate("e=>getComputedStyle(e).boxShadow") == 'none')
     ok('progress is one page: no title, no Goals / Analytics switch', g.locator('header h1').count() == 0 and g.locator('.sg.ps').count() == 0)
-    ok('one page order: goal and max chart, reps each week, the exercise details, all goals, training activity', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Volume', 'All goals'], g.locator('.mid .box h2').all_inner_texts())
+    ok('one page order: goal card, volume chart, all goals', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Volume', 'All goals'], g.locator('.mid .box h2').all_inner_texts())
     # volume chart: title outside the box, a button that cycles 1w / 1mo / 6mo / 1y / All, bars or a line, average line
     ok('volume title sits inside its box, the same size as the other box titles', g.locator('.rbox h2').first.inner_text() == 'Volume' and g.locator('h2.oth').count() == 0)
     hb, bb_ = g.locator('.rbox h2').first.bounding_box(), g.locator('.rbox .ric').bounding_box()
@@ -322,7 +322,7 @@ with sync_playwright() as p:
     rc.click(); g.tick(100); ok('after 1y comes 1w when there is no All', rc.inner_text() == '1W')
     ok('no repeated max by test chart', g.locator('text=max by test').count() == 0)
     ok('progress has no next max test box', g.locator('.mid >> text=Next max test').count() == 0)
-    ok('max tests show as a chart with their value', g.locator('.mtc circle').count() == 1 and '20' in g.locator('.mtc').text_content(), g.locator('.mtc').count())
+    ok('progress has no separate max test chart: the trophy button on the chart shows max', g.locator('.mtc').count() == 0 and g.locator('.box h2').first.inner_text() == 'Push-ups')
     ok('goal half circles are solid arcs', g.locator('.gz path').count() >= 4)
     g.locator('.gz').nth(1).click(); g.tick(400)
     ok('tapping a goal opens that exercise', g.locator('.box h2').first.inner_text() == 'Pull-ups', g.locator('.box h2').first.inner_text())
@@ -335,9 +335,10 @@ with sync_playwright() as p:
         S7.setdefault('log/' + dd[:7], {'days': {}})['days'][dd] = {'type': 'max', 's': {}, 'm': {'pushups': 12 + i}}
     g = page(S7); g.click('nav >> text=Progress'); g.tick(300)
     ok('progress shows a pill for each exercise done, removed or not', [x.strip() for x in g.locator('.pick button').all_inner_texts()] == ['Push-ups', 'Pull-ups', 'Curls'], g.locator('.pick button').all_inner_texts())
-    ok('the max test chart starts its dates at the first test', 'Feb 3' in g.locator('.mtc').text_content() and 'Apr 7' in g.locator('.mtc').text_content(), g.locator('.mtc').text_content())
     g.locator('.gz').nth(2).click(); g.tick(600)
     ok('picking a goal scrolls the pills to it', g.evaluate("(()=>{const k=document.querySelector('.pick'),b=k.querySelector('[aria-pressed=true]'),q=b.getBoundingClientRect(),z=k.getBoundingClientRect();return q.left>=z.left-1&&q.right<=z.right+1})()") and g.locator('.pick [aria-pressed=true]').inner_text() == 'Curls')
+    g.click('nav >> text=Today'); g.tick(300); g.click('h2:text-is("Push-ups")'); g.tick(300)
+    ok('the max test chart (exercise details) starts its dates at the first test', 'Feb 3' in g.locator('.mtc').text_content() and 'Apr 7' in g.locator('.mtc').text_content(), g.locator('.mtc').text_content())
     ok('max tests are a line chart', g.locator('.mtc circle').count() >= 1 and g.locator('.mtc rect').count() == 0)
     g.close()
     S8 = json.loads(json.dumps(SEED)); S8['app/settings']['ex'][1]['goal'] = 0
@@ -426,7 +427,7 @@ with sync_playwright() as p:
     ok('demo mode fills its own log', len(dm.get('app/settings', {}).get('ex', [])) == 5 and sum(k.startswith('log/') for k in dm) >= 3)
     ok('demo mode leaves the real log alone', g.evaluate(f"localStorage.getItem('{KEY}')") == real and 'Bench press' in g.inner_text('body'))
     g.click('nav >> text=Progress'); g.tick(400)
-    ok('demo Progress shows a max test chart', g.locator('.mtc circle').count() >= 5, str(g.errs))
+    ok('demo Progress shows its goals without errors', g.locator('.gz').count() >= 5 and not g.errs, str(g.errs))
     g.locator('.pick button', has_text='Bench press').click(); g.tick(300)
     ok('a weight goal counts lb, not reps', '40 more lbs to reach 225 lbs' in ' '.join(g.inner_text('body').split()), g.inner_text('body')[:300])
     # weighted lifts are one rep max tests; an old log with reps-style curls moves over once
@@ -437,9 +438,12 @@ with sync_playwright() as p:
     ok('push-ups stay max reps', 'mk' not in pu and pu['goal'] == 50)
     ok('old curl tests stay in the log', day(g, '2030-04-07')['m']['curls'] == 10)
     g.click('nav >> text=Progress'); g.tick(300); g.locator('.pick button', has_text='Curls').click(); g.tick(300)
-    ok('curls chart starts fresh, labelled one rep max', 'One Rep Max' in g.inner_text('.mid') and g.locator('.mtc').count() == 0, g.inner_text('.mid')[:200])
+    for _ in range(3):
+        if g.locator('.rbox h2').first.inner_text() not in ('Volume', 'Pounds Lifted'): break
+        g.click('.ric'); g.tick(100)
+    ok('curls chart is labelled one rep max', g.locator('.rbox h2').first.inner_text() == 'One Rep Max', g.locator('.rbox h2').first.inner_text())
     g.locator('.pick button', has_text='Push-ups').click(); g.tick(300)
-    ok('push-ups chart is labelled max reps', 'Max Reps' in g.inner_text('.mid'))
+    ok('push-ups chart is labelled max reps', g.locator('.rbox h2').first.inner_text() == 'Max Reps', g.locator('.rbox h2').first.inner_text())
     g.click('nav >> text=Today'); g.tick(200)
     for n, want in (('Hammer curls', 'lb'), ('Wall sit', 'time'), ('Burpees', 'reps')):
         g.locator('.fab, [aria-label="Add exercise"]').first.click(); g.tick(300); g.fill('#own', n); g.click('text=Add >> nth=-1'); g.tick(400)

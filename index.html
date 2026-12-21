@@ -384,8 +384,7 @@ function Progress(){const used=e=>Object.keys(days).some(d=>sets(d,e.id).length|
   const ws=[];for(let i=11;i>=0;i--){const w=add(sun(T),-7*i);ws.push([w,sum([0,1,2,3,4,5,6].map(j=>sum(sets(add(w,-j),e.id))))])}const hw=Math.max(1,...ws.map(x=>x[1])),tt=t.slice(-12),ht=Math.max(1,...tt.map(x=>x.v));
   return html`<header class="hw"/><div class="mid pt" ref=${x=>mid=x} style="gap:12px;padding-top:8px">${pills}
   <div class="box"><div class="row sp"><h2>${e.name}</h2>${e.goal?html`<b style="font-size:17px;color:#6dbb9b">${pc}%</b>`:''}</div>${e.goal?'':html`<p class="mu" style="margin:8px 0 4px">No goal set. You can add one in You.</p>`}${e.goal?html`<p class="mu" style="margin:10px 0 8px">${cur?left?html`<b style="color:#fff">${left} more${e.sec?' seconds':e.mk==='lb'?' lbs':left===1?' rep':' reps'}</b> to reach ${e.goal}${mu(e)}`:html`<b style="color:#fff">Goal reached!</b> Raise it in You.`:`Do a max test to see where you stand. Goal: ${e.goal}${mu(e)}`}</p><div style="display:flex;gap:2px">${Array.from({length:seg},(_,i)=>html`<i key=${i} style=${`flex:1;height:10px;border-radius:2px;background:${cur&&i<Math.round(cur.v/e.goal*seg)?col[3]:'#4b5058'}`}/>`)}</div>`:''}
-   <div style="height:22px"/>
-   <div class="row sp" style="margin-bottom:14px"><h3 style="font-size:16px">${e.mk==='lb'?'One Rep Max':e.sec?'Longest Hold':'Max Reps'}</h3><span class="mu" style="font-size:13px">${best?html`Best <b style="color:#fff">${best.v}</b> · ${fmt(best.d)}`:''}</span></div>${MaxChart(e)}</div>
+</div>
    ${Vol(e)}
    ${Detail(e,1)}
    <div class="box"><h2 style="margin-bottom:12px">All goals</h2><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${l.map(Gauge)}</div></div>
