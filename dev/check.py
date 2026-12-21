@@ -467,7 +467,7 @@ with sync_playwright() as p:
     hs = [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()]
     ok('Progress shows last time and records (no Strength or Pounds lifted cards)', hs[1:5] == ['Volume', 'Last time', 'Records', 'All goals'] and g.locator('.dst:not(.in)').count() == 1 and g.locator('.dhero').count() == 0, (hs, g.locator('.dst').count(), g.locator('.dhero').count()))
     ok('records list best max test, heaviest set, best set, estimated max', [x.strip() for x in g.locator('.drc .g b').all_inner_texts()] == ['Best max test', 'Heaviest set', 'Best set', 'Estimated max'], g.locator('.drc .g b').all_inner_texts())
-    ok('strength chart has max test dots', g.locator('.dtc circle').count() >= 4)
+    ok('no Strength or Pounds lifted cards on Progress', 'Strength' not in hs and 'Pounds lifted' not in hs, hs)
     g.locator('.pick button', has_text='Push-ups').click(); g.tick(300)
     y0 = g.locator('.pick').bounding_box()['y']; g.evaluate("()=>{const m=[...document.querySelectorAll('.mid')].find(x=>x.offsetParent);m.scrollTop=600}"); g.tick(100)
     ok('the exercise pills stay at the top while scrolling', abs(g.locator('.pick').bounding_box()['y'] - y0) < 1, (y0, g.locator('.pick').bounding_box()))
