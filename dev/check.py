@@ -21,6 +21,8 @@ SEED = {'app/settings': {'ex': [ex('pushups', 'Push-ups', 'red', 50), ex('pullup
                          'goal': 2, 'name': 'Sam', 'plan': [], 'start': '2030-04-01', 'testWeeks': 4, 'won': {}, 'kv': 1, 'tc': 1},
         'log/2030-04': {'days': {'2030-04-07': {'type': 'max', 's': {}, 'm': {'pushups': 20, 'pullups': 5, 'curls': 10}},
                                  '2030-04-09': {'type': 'train', 's': {'pushups': [16, 16, 16], 'pullups': [4, 4]}, 'm': {}}}}}
+_ids = [e['id'] for e in SEED['app/settings']['ex']]
+SEED['app/settings']['wk'] = [{'id': 'w1', 'name': 'Workout', 'k': 'train', 'ex': _ids, 'days': []}, {'id': 'm1', 'name': 'Max Test', 'k': 'max', 'ex': list(_ids), 'days': []}]
 WED = dt.datetime(2030, 4, 17, 18, tzinfo=dt.timezone.utc)   # a Wednesday, 1 pm in Chicago
 fails = []; pics = []
 def ok(name, cond, extra=''):
@@ -35,6 +37,8 @@ with sync_playwright() as p:
         g = c.new_page(); g.set_default_timeout(6000); g.errs = []
         g.on('pageerror', lambda e: g.errs.append(str(e)[:300]))
         if not real_clock: g.clock.install(time=WED)
+        if seed and seed is not SEED and 'app/settings' in seed:   # its own exercises: let the app make its workouts from them
+            seed = json.loads(json.dumps(seed)); seed['app/settings'].pop('wk', None)
         if seed: g.add_init_script(f"if(!localStorage.getItem('{KEY}'))localStorage.setItem('{KEY}',{json.dumps(json.dumps(seed))})")
         g.goto(URL); g.evaluate("document.documentElement.style.setProperty('--sb','34px')")
         g.tick = (lambda ms: g.wait_for_timeout(ms)) if real_clock else (lambda ms: (g.clock.run_for(ms), g.wait_for_timeout(60)))
@@ -355,7 +359,7 @@ with sync_playwright() as p:
 
     # progress lists every exercise he has done, even one removed from his workouts; the chart dates start at the first test
     S7 = json.loads(json.dumps(SEED)); S7['app/settings']['ex'][2]['off'] = True
-    S7['app/settings']['ex'].append(ex('dips', 'Dips', 'slate', 30)); S7['app/settings']['ex'][-1]['off'] = True
+    S7['app/settings']['ex'].append(ex('dips', 'Dips', 'slate', 30)); S7['app/settings']['ex'][-1]['off'] = True; del S7['app/settings']['wk']
     for i, dd in enumerate(['2030-02-03', '2030-02-10', '2030-02-17', '2030-02-24', '2030-03-03', '2030-03-10', '2030-03-17']):
         S7.setdefault('log/' + dd[:7], {'days': {}})['days'][dd] = {'type': 'max', 's': {}, 'm': {'pushups': 12 + i}}
     g = page(S7); g.click('nav >> text=Progress'); g.tick(300)
@@ -371,7 +375,7 @@ with sync_playwright() as p:
     ok('no errors without a goal', not g.errs, g.errs); g.close()
 
     # max tests: weight on rep maxes, weight-only maxes, and goals as 29/100
-    S6 = json.loads(json.dumps(SEED)); del S6['app/settings']['tc']; S6['app/settings']['ex'].append(ex('bench', 'bench press', 'slate', 225)); S6['app/settings']['ex'][-1]['mk'] = 'lb'
+    S6 = json.loads(json.dumps(SEED)); del S6['app/settings']['tc']; S6['app/settings']['ex'].append(ex('bench', 'bench press', 'slate', 225)); S6['app/settings']['ex'][-1]['mk'] = 'lb'; del S6['app/settings']['wk']
     g = page(S6); hold(g, g.locator('.week button.now')); g.tick(300); g.locator('.it >> text=Max test').click(); g.tick(300); shot(g, '6b max test with weight')
     ok('exercise names get a capital on every word, once, saved', 'Bench Press' in g.inner_text('body') and 'bench press' not in g.inner_text('body'))
     ok('max test cards look like training cards', g.locator('.card.one.nb').count() == 4 and g.locator('.segs.mx').count() == 4)
@@ -402,6 +406,36 @@ with sync_playwright() as p:
     ok('goals show the percentage, the name, then where you are and the goal', g.locator('.gz .mu').count() == 0 and g.locator('.gz').first.locator('.gzv').inner_text() == '20/50', g.locator('.gz').first.inner_text())
     g.click('nav >> text=You'); g.tick(200)
     ok('each exercise can choose its max test type', g.locator('select[id^=mk-]').count() == 4)
+    g.close()
+
+    # workouts: several training and max test workouts
+    g = page(); g.on('dialog', lambda d: d.accept())
+    cf = lambda: db(g)['app/settings']
+    g.click('nav >> text=You'); g.tick(300)
+    ok('workouts: You lists the training and max test workouts', [x.strip() for x in g.locator('.wkb .wkr b').all_inner_texts()] == ['Workout', 'Max Test'])
+    g.click('text=+ New workout'); g.tick(300); g.fill('#wkn', 'upper body'); g.click('[aria-label="Wednesday"]')
+    ok('workouts: Done waits for at least one exercise', g.locator('.wkh >> text=Done').is_disabled())
+    g.click('.wke .dwr:has-text("Push-ups")'); g.click('.wkh >> text=Done'); g.tick(1500)
+    w = [x for x in cf()['wk'] if x['name'] == 'Upper Body']
+    ok('workouts: a new workout is saved with its name in title case, days and exercises', len(w) == 1 and w[0]['k'] == 'train' and w[0]['days'] == [3] and w[0]['ex'] == ['pushups'], cf()['wk'])
+    g.click('nav >> text=Today'); g.tick(400)
+    ok("workouts: a day uses the workout for its weekday", [x.strip() for x in g.locator('.card h2').all_inner_texts()] == ['Push-ups'], g.locator('.card h2').all_inner_texts())
+    hold(g, g.locator('.week button.now')); g.tick(300)
+    ok('workouts: holding a day lists the training workouts to pick', [x.split('\n')[0].strip() for x in g.locator('.dwi').all_inner_texts()] == ['Workout', 'Upper Body'], g.locator('.dwi').all_inner_texts())
+    g.locator('.dwi', has_text='Workout').first.click(); g.tick(1500)
+    ok('workouts: picking one changes that day only', len(g.locator('.card h2').all_inner_texts()) == 3 and db(g)['log/2030-04']['days']['2030-04-17'].get('p') == 'w1')
+    g.click('h2:text-is("Push-ups")'); g.tick(600)
+    ok('workouts: the popup lists the workouts that have the exercise', [x.strip() for x in g.locator('.dwk .dwr').all_inner_texts()] == ['Workout', 'Upper Body'])
+    g.locator('.dwk .dwr', has_text='Workout').first.click(); g.tick(200); g.click('[aria-label="More sets"]'); g.tick(1500)
+    w = [x for x in cf()['wk'] if x['name'] == 'Upper Body'][0]; e = [x for x in cf()['ex'] if x['id'] == 'pushups'][0]
+    ok('workouts: a change can go to one workout only', w.get('o', {}).get('pushups', {}).get('sets') == 4 and e.get('sets', 3) == 3, (w.get('o'), e.get('sets')))
+    g.click('.dsh [aria-label="Close"]'); g.tick(400)
+    ok('workouts: the other workout keeps its sets', g.locator('.card').first.locator('.segs button').count() == 3)
+    g.click('nav >> text=You'); g.tick(300); g.click('text=+ New max test'); g.tick(300); g.fill('#wkn', 'Upper Max'); g.click('.wke .dwr:has-text("Pull-ups")'); g.click('.wkh >> text=Done'); g.tick(1500)
+    ok('workouts: max tests have their own workouts', [x['k'] for x in cf()['wk'] if x['name'] == 'Upper Max'] == ['max'])
+    g.locator('.wkr', has_text='Upper Body').click(); g.tick(300); g.click('text=Delete workout'); g.tick(1500)
+    ok('workouts: a workout can be deleted', not any(x['name'] == 'Upper Body' for x in cf()['wk']) and len(cf()['wk']) == 3)
+    ok('workouts: no page errors', not g.errs, g.errs)
     g.close()
 
     # more than 3 exercises: every card turns into one line so all fit
