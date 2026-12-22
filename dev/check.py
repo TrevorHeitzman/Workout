@@ -257,7 +257,7 @@ with sync_playwright() as p:
     ok('You can switch the goal bar to steps, all the same width', g.locator('.gsol').count() == 0 and len(set(round(x, 1) for x in g.eval_on_selector_all('.gsg i', 'e=>e.map(x=>x.getBoundingClientRect().width)'))) == 1)
     g.click('nav >> text=You'); g.tick(200); g.select_option('#gb', ''); g.tick(100); g.click('nav >> text=Progress'); g.tick(300)
     ok('the chart starts on max', g.locator('.rbox h2').first.inner_text() == 'Max Reps' and g.locator('.rcyc:not(.ric):not(.rln)').inner_text() == '6M', g.locator('.rbox h2').first.inner_text())
-    g.click('.ric'); g.tick(100)
+    g.click('.ric'); g.tick(100); g.click('.ric'); g.tick(100)
     ok('a picked goal has no outline', g.locator('.gz').first.evaluate("e=>getComputedStyle(e).boxShadow") == 'none')
     ok('progress is one page: no title, no Goals / Analytics switch', g.locator('header h1').count() == 0 and g.locator('.sg.ps').count() == 0)
     ok('one page order: goal card, volume chart, activity, all goals', [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()][1:] == ['Volume', 'Activity', 'All goals'], g.locator('.mid .box h2').all_inner_texts())
@@ -341,7 +341,7 @@ with sync_playwright() as p:
     cb = g.locator('.rch.ln svg circle').last.bounding_box(); cr = g.locator('.rch').bounding_box()
     ok('the line runs to the right edge of the chart', abs(cb['x'] + cb['width'] / 2 - (cr['x'] + cr['width'])) < 1.5, (cb, cr))
     g.click('.rln'); g.tick(100); ok('the line button goes back to bars', g.locator('.rb').count() == 1)
-    g.click('.ric'); g.tick(100); ok('and back to volume, where the line button works too', g.locator('.rbox h2').first.inner_text() == 'Volume' and not g.locator('.rln').is_disabled())
+    g.click('.ric'); g.tick(100); g.click('.ric'); g.tick(100); ok('and back to volume, where the line button works too', g.locator('.rbox h2').first.inner_text() == 'Volume' and not g.locator('.rln').is_disabled())
     g.click('.rln'); g.tick(100); ok('volume shows as a line', g.locator('.rch.ln path').count() >= 1); g.click('.rln'); g.tick(100)
     rw = [g.locator('.rbt button').nth(k).bounding_box()['width'] for k in range(3)]; ok('the three chart buttons are the same size', max(rw) - min(rw) < 0.5)
     rc.click(); g.tick(100); ok('after 1y comes 1w when there is no All', rc.inner_text() == '1W')
@@ -476,7 +476,7 @@ with sync_playwright() as p:
         ok('History: max trophy sits outside the chip, lined up with the other chips', abs(tb['x'] - plain['x']) < 1 and cb['x'] > tb['x'] + tb['width'], (tb, cb, plain))
     ok('History: a beaten max shows its gain in green', g.locator('.hm .hup').count() >= 1 and g.locator('.hm .hup').first.inner_text().startswith('+'))
     ok('History: every month folds; only the current one starts open', g.locator('.hmc').count() >= 3 and g.locator('.hmc').first.locator('.hdy, .hz').count() >= 1 and g.locator('.hmc').nth(1).locator('.hdy').count() == 0 and 'reps' not in g.locator('.hmc .hsm').first.inner_text())
-    ok('History: month line is just the workout count', re.fullmatch(r'\d+ workouts?', g.locator('.hmc .hsm').first.inner_text().strip()) is not None, g.locator('.hmc .hsm').first.inner_text())
+    ok('History: month line is the workout count (and time, once timed)', re.fullmatch(r'\d+ workouts?( · [\d hmin]+)?', g.locator('.hmc .hsm').first.inner_text().strip()) is not None, g.locator('.hmc .hsm').first.inner_text())
     ok('History: the date sits above the weekday', re.match(r'[A-Z][a-z]{2} \d+\n', g.locator('.hdy > span').first.inner_text()) is not None, g.locator('.hdy > span').first.inner_text())
     hs = g.evaluate("[...document.querySelectorAll('.hstr')].slice(0,2).map(x=>x.getBoundingClientRect().height)")
     ok('History: the today dot adds no space under the strip', len(hs) < 2 or abs(hs[0] - hs[1]) < 0.5, hs)
@@ -529,7 +529,7 @@ with sync_playwright() as p:
     ok('no errors with max test types', not g.errs, g.errs)
     # exercise details: max, goal, max tests and history from a name on Today; the rest on Progress
     g = page(); g.goto(URL + '?demo'); g.tick(900); g.click('nav >> text=Progress'); g.tick(300)
-    g.click('.ric'); g.tick(100)
+    g.click('.ric'); g.tick(100); g.click('.ric'); g.tick(100)
     rc = g.locator('.rcyc:not(.ric):not(.rln)'); seen = [rc.inner_text()]
     for _ in range(5): rc.click(); g.tick(100); seen.append(rc.inner_text())
     ok('with over a year of history All comes after 1y', seen == ['1W', '1M', '6M', '1Y', 'All', '1W'], seen)
@@ -539,12 +539,12 @@ with sync_playwright() as p:
     rc.click(); g.tick(100)
     g.locator('.pick button', has_text='Curls').click(); g.tick(300)
     seen = []
-    for _ in range(3): g.click('.ric'); g.tick(100); seen.append((g.locator('.rbox h2').first.inner_text(), g.locator('.rtot .ru').inner_text()))
-    ok('the data button cycles Volume, Pounds Lifted, One Rep Max for a weighted lift', seen == [('Pounds Lifted', 'lbs'), ('One Rep Max', 'lbs'), ('Volume', 'reps')], seen)
+    for _ in range(4): g.click('.ric'); g.tick(100); seen.append((g.locator('.rbox h2').first.inner_text(), g.locator('.rtot .ru').inner_text()))
+    ok('the data button cycles Volume, Pounds Lifted, One Rep Max, Time for a weighted lift', seen == [('Pounds Lifted', 'lbs'), ('One Rep Max', 'lbs'), ('Time', 'min'), ('Volume', 'reps')], seen)
     g.click('.ric'); g.tick(100); rc.click(); g.tick(100); rc.click(); g.tick(100)
     nums = g.locator('.rb s').all_inner_texts()
     ok('big numbers on the chart are shortened', nums and all(len(x) <= 5 for x in nums) and any(x.endswith('k') for x in nums), nums)
-    g.click('.ric'); g.tick(100); g.click('.ric'); g.tick(100)
+    g.click('.ric'); g.tick(100); g.click('.ric'); g.tick(100); g.click('.ric'); g.tick(100)
     hs = [x.split('\n')[0].strip() for x in g.locator('.mid .box h2').all_inner_texts()]
     ok('Progress shows Volume then All goals', hs[1:4] == ['Volume', 'Activity', 'All goals'] and g.locator('.dst:not(.in)').count() == 1 and g.locator('.dhero').count() == 0, (hs, g.locator('.dst').count(), g.locator('.dhero').count()))
     st = g.locator('.dst.bx').inner_text()
@@ -620,6 +620,44 @@ with sync_playwright() as p:
     g.locator('.card').nth(1).locator('.wb.g').click(); tk(300)
     ok('rest timer: Off in You means no timer for that exercise', g.locator('.rt').count() == 0 and g.locator('.card').nth(1).locator('.segs b.on').count() == 1)
     ok('rest timer: no page errors', not g.errs, g.errs)
+    b.close()
+
+# workout length
+with sync_playwright() as p:
+    cx = '/opt/pw-browsers/chromium'
+    b = p.chromium.launch(executable_path=cx) if os.path.exists(cx) else p.chromium.launch()
+    c = b.new_context(viewport={'width': 402, 'height': 812}, timezone_id='America/Chicago'); g = c.new_page(); g.errs = []
+    g.on('pageerror', lambda e: g.errs.append(str(e)[:300])); g.clock.install(time=WED)
+    g.add_init_script(f"if(!localStorage.getItem('{KEY}'))localStorage.setItem('{KEY}',{json.dumps(json.dumps(SEED))})")
+    g.goto(URL); tk = lambda ms: (g.clock.run_for(ms), g.wait_for_timeout(80)); tk(900)
+    for i in range(20):
+        loc = g.locator('.wb.g:not(.ok)')
+        if g.locator('[aria-label="Celebration"]').count() or not loc.count(): break
+        loc.first.click(); tk(120000)
+    tk(4000)
+    d = json.loads(g.evaluate(f"localStorage.getItem('{KEY}')"))['log/2030-04']['days']['2030-04-17']
+    ok('workout length: each set saves its time', all(len(d['ts'][k]) == len(d['s'][k]) for k in d['s']), d.get('ts'))
+    pw = g.locator('.pwl')
+    ok('workout length: the finish summary shows "N min workout" and the times', pw.count() == 1 and re.search(r'\d+ min workout', pw.inner_text()) and '–' in pw.inner_text(), pw.inner_text() if pw.count() else '')
+    g.locator('[aria-label="Celebration"] button').last.click(); tk(1500)
+    ok("workout length: Today's done card shows it", re.search(r'\d+ min · ', g.locator('.scn').inner_text()) is not None, g.locator('.scn').inner_text())
+    g.locator('.card h2').first.click(); tk(1200)
+    ok('workout length: the exercise popup shows time on it for timed days', g.locator('.dsh .dtm').count() >= 1, g.locator('.dsh').inner_text()[:300])
+    g.click('[aria-label="Close"] >> nth=-1'); tk(600)
+    g.click('nav >> text=History'); tk(600)
+    ok('workout length: History shows it under the day and the month total', g.locator('.hwl').count() >= 1 and 'min' in g.locator('.hsm').first.inner_text(), g.locator('.hsm').first.inner_text())
+    g.click('nav >> text=Progress'); tk(600)
+    for i in range(4):
+        if g.locator('.rtt').inner_text() == 'Time': break
+        g.click('.ric'); tk(200)
+    ok('workout length: the chart has a Time option', g.locator('.rtt').inner_text() == 'Time' and 'min' in g.locator('.rtot').inner_text(), g.locator('.rtt').inner_text())
+    for _ in range(3):
+        if g.locator('.rper').inner_text() == '6M': break
+        g.click('.rper'); tk(150)
+    ok('workout length: older days without times are estimated and striped, with a note', g.locator('.rb i.est').count() >= 1 and g.locator('.rest').count() == 1)
+    g.click('.ric'); tk(200)
+    ok('workout length: the Time option cycles back to Volume', g.locator('.rtt').inner_text() == 'Volume', g.locator('.rtt').inner_text())
+    ok('workout length: no page errors', not g.errs, g.errs)
     b.close()
 
 print('\nALL PASSED' if not fails else f'\n{len(fails)} FAILED: ' + ', '.join(fails)); sys.exit(bool(fails))
