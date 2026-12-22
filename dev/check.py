@@ -438,6 +438,17 @@ with sync_playwright() as p:
     ok('workouts: no page errors', not g.errs, g.errs)
     g.close()
 
+    # bodyweight: counts toward pounds lifted on bodyweight exercises
+    g = page(); g.click('nav >> text=You'); g.tick(300)
+    ok('bodyweight: You has a bodyweight box, empty at first', g.locator('#bw').input_value() == '')
+    g.fill('#bw', '180'); g.locator('#bw').blur(); g.tick(1500)
+    ok('bodyweight: it is saved for today', db(g)['app/settings'].get('bwl') == {'2030-04-17': 180})
+    g.click('nav >> text=Today'); g.tick(300)
+    for _ in range(3): g.locator('.card').nth(1).locator('.wb.g').click(); g.tick(300)
+    g.click('h2:text-is("Pull-ups")'); g.tick(600)
+    ok('bodyweight: pull-ups count the whole bodyweight in pounds lifted', '2,160 lbs' in g.inner_text('.dsh .dh'), g.inner_text('.dsh .dh')[:200])
+    g.close()
+
     # more than 3 exercises: every card turns into one line so all fit
     S5 = json.loads(json.dumps(SEED)); S5['app/settings']['ex'] += [ex('squats', 'Squats', 'green', 60), ex('dips', 'Dips', 'gold', 30)]
     g = page(S5); shot(g, '1c five exercises')
@@ -721,7 +732,7 @@ with sync_playwright() as p:
     op = lambda: (g.locator('.card h2').first.click(), tk(600))
     cl = lambda: (g.click('.dsh [aria-label="Close"]'), tk(600))
     op()
-    ok('popup settings: the note sits under the max card, then Settings, opening on Every workout', g.locator('.dsh .dmx + .dnote').count() == 1 and g.locator('#dnote').get_attribute('placeholder') == 'Add a note' and g.locator('.dsg [aria-pressed="true"]').inner_text() == 'Every Workout')
+    ok('popup settings: the note sits under the max card, then Settings, opening on Going Forward', g.locator('.dsh .dmx + .dnote').count() == 1 and g.locator('#dnote').get_attribute('placeholder') == 'Add a note' and g.locator('.dsg [aria-pressed="true"]').inner_text() == 'Going Forward')
     g.fill('#dnote', 'Elbows in'); g.locator('#dnote').blur(); tk(1500)
     ok('popup settings: the note is saved with the exercise', [x for x in cf()['ex'] if x['id'] == eid][0].get('note') == 'Elbows in')
     s0 = e0.get('sets', 3); g.click('[aria-label="More sets"]'); tk(1500)
@@ -740,14 +751,14 @@ with sync_playwright() as p:
     g.locator('.card').first.locator('.wb.g').click(); tk(300)
     ok('popup settings: a logged set gets its own planned weight', dy()['w'][eid][:2] == [w0, w0 + 5], dy().get('w'))
     op(); g.click('.dsg >> text=Just Today'); tk(200)
-    ok('popup settings: the switch reads Every Workout / Just Today, with no line under the box', g.locator('.dsg').inner_text().split('\n') == ['Every Workout', 'Just Today'] and g.locator('.dhint').count() == 0, g.locator('.dsg').inner_text())
+    ok('popup settings: the switch reads Going Forward / Just Today, with no line under the box', g.locator('.dsg').inner_text().split('\n') == ['Going Forward', 'Just Today'] and g.locator('.dhint').count() == 0, g.locator('.dsg').inner_text())
     g.click('[aria-label="More weight"]'); tk(1500)
     ex = [x for x in cf()['ex'] if x['id'] == eid][0]
     ok('popup settings: Just today changes only that day, sets not done yet', dy()['w'][eid][2] == w0 + 5 and dy()['w'][eid][:2] == [w0, w0 + 5] and ex['wts'][2] == w0, (dy()['w'][eid], ex.get('wts')))
     g.click('[aria-label="More sets"]'); tk(1500)
     ok('popup settings: Just today sets the number of sets for the day', dy()['n'][eid] == s0 + 1 and [x for x in cf()['ex'] if x['id'] == eid][0].get('sets', 3) == s0)
     cl(); op()
-    ok('popup settings: reopening starts on Every workout again', g.locator('.dsg [aria-pressed="true"]').inner_text() == 'Every Workout' and g.locator('#dnote').input_value() == 'Elbows in')
+    ok('popup settings: reopening starts on Going Forward again', g.locator('.dsg [aria-pressed="true"]').inner_text() == 'Going Forward' and g.locator('#dnote').input_value() == 'Elbows in')
     g.select_option('.dsel', 'time'); tk(1500)
     ok('popup settings: the max test type can be changed', [x for x in cf()['ex'] if x['id'] == eid][0].get('sec') is True and 'Longest Hold' in g.inner_text('.dsh .dset'))
     ok('popup settings: no page errors', not g.errs, g.errs)
