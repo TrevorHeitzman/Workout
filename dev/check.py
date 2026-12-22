@@ -564,7 +564,7 @@ with sync_playwright() as p:
     g.click('nav >> text=Today'); g.tick(300); g.click('h2:text-is("Curls")'); g.tick(300)
     tx = ' '.join(g.inner_text('.mid').split())
     tx = ' '.join(g.inner_text('.dsh').split())
-    ok('Today: the popup shows the name, the max card and history (no hero, no max chart)', tx.startswith('Curls') and g.locator('.dhero').count() == 0 and g.locator('.dsh .mtc').count() == 0 and [x.strip() for x in g.locator('.dsh .dsec h2').all_inner_texts()] == ['History'], tx[:200])
+    ok('Today: the popup shows the name, the max card and history (no hero, no max chart)', tx.startswith('Curls') and g.locator('.dhero').count() == 0 and g.locator('.dsh .mtc').count() == 0 and [x.strip() for x in g.locator('.dsh .dsec h2').all_inner_texts()] == ['Settings', 'History'], tx[:200])
     ok('popup history: a max test row is just the result, no "Max test" words', 'Max test' not in g.inner_text('.dsh .dh') and g.locator('.dsh .dh .g b', has_text='55 lbs').count() >= 1)
     ups = g.locator('.dsh .dh .dup').all_inner_texts()
     ok('popup history: a max test that beat the one before shows a green +n', len(ups) >= 1 and all(re.fullmatch(r'\+\d+', u.strip()) for u in ups), ups)
@@ -670,6 +670,52 @@ with sync_playwright() as p:
     ok('workout length: the Time option cycles back to Volume', g.locator('.rtt').inner_text() == 'Volume', g.locator('.rtt').inner_text())
     ok('workout length: the Estimate key sits on the dates row and goes away when nothing is estimated; the card keeps its size', abs(g.locator('.rbox').bounding_box()['height'] - hT) < 1 and g.locator('.rest').count() == 0, (hT, g.locator('.rbox').bounding_box()['height']))
     ok('workout length: no page errors', not g.errs, g.errs)
+    b.close()
+
+# exercise popup: note and settings
+with sync_playwright() as p:
+    cx = '/opt/pw-browsers/chromium'
+    b = p.chromium.launch(executable_path=cx) if os.path.exists(cx) else p.chromium.launch()
+    c = b.new_context(viewport={'width': 402, 'height': 812}, timezone_id='America/Chicago'); g = c.new_page(); g.errs = []
+    g.on('pageerror', lambda e: g.errs.append(str(e)[:300])); g.clock.install(time=WED)
+    g.add_init_script(f"if(!localStorage.getItem('{KEY}'))localStorage.setItem('{KEY}',{json.dumps(json.dumps(SEED))})")
+    g.goto(URL); tk = lambda ms: (g.clock.run_for(ms), g.wait_for_timeout(80)); tk(900)
+    cf = lambda: json.loads(g.evaluate(f"localStorage.getItem('{KEY}')"))['app/settings']
+    dy = lambda: json.loads(g.evaluate(f"localStorage.getItem('{KEY}')"))['log/2030-04']['days'].get('2030-04-17', {})
+    nm = g.locator('.card h2').first.inner_text().strip(); e0 = [x for x in cf()['ex'] if x['name'] == nm][0]; eid = e0['id']
+    op = lambda: (g.locator('.card h2').first.click(), tk(600))
+    cl = lambda: (g.click('.dsh [aria-label="Close"]'), tk(600))
+    op()
+    ok('popup settings: the note sits under the max card, then Settings, opening on Every workout', g.locator('.dsh .dmx + .dnote').count() == 1 and g.locator('#dnote').get_attribute('placeholder') == 'Add a note' and g.locator('.dsg [aria-pressed="true"]').inner_text() == 'Every workout')
+    g.fill('#dnote', 'Elbows in'); g.locator('#dnote').blur(); tk(1500)
+    ok('popup settings: the note is saved with the exercise', [x for x in cf()['ex'] if x['id'] == eid][0].get('note') == 'Elbows in')
+    s0 = e0.get('sets', 3); g.click('[aria-label="More sets"]'); tk(1500)
+    ok('popup settings: Every workout changes the plan', [x for x in cf()['ex'] if x['id'] == eid][0].get('sets') == s0 + 1)
+    g.click('[aria-label="Less sets"]'); tk(300)
+    w0 = e0.get('wt', 0) or 0
+    g.click('.dset .dsl >> text=Different each set >> nth=0'); tk(200)
+    g.click('[aria-label="More weight, set 2"]'); tk(1500)
+    ex = [x for x in cf()['ex'] if x['id'] == eid][0]
+    ok('popup settings: weight can differ per set for every workout', ex.get('wts', [None, None])[1] == w0 + 5 and g.locator('.dsr.ind').count() == s0, ex.get('wts'))
+    g.click('.dset .dsl >> text=Different each set'); tk(200)
+    g.click('[aria-label="More rest, after set 1"]'); tk(1500)
+    ok('popup settings: rest can differ per set', [x for x in cf()['ex'] if x['id'] == eid][0].get('rests', [0])[0] == 105)
+    cl(); g.locator('.card').first.locator('.wb.g').click(); tk(300)
+    ok('popup settings: the rest after set 1 uses its own time', g.locator('.rt b').inner_text() == '1:45', g.locator('.rt b').inner_text())
+    g.locator('.card').first.locator('.wb.g').click(); tk(300)
+    ok('popup settings: a logged set gets its own planned weight', dy()['w'][eid][:2] == [w0, w0 + 5], dy().get('w'))
+    op(); g.click('.dsg >> text=Just today'); tk(200)
+    ok('popup settings: Just today says the plan stays the same', 'Your plan stays the same' in g.inner_text('.dhint'))
+    g.click('[aria-label="More weight"]'); tk(1500)
+    ex = [x for x in cf()['ex'] if x['id'] == eid][0]
+    ok('popup settings: Just today changes only that day, sets not done yet', dy()['w'][eid][2] == w0 + 5 and dy()['w'][eid][:2] == [w0, w0 + 5] and ex['wts'][2] == w0, (dy()['w'][eid], ex.get('wts')))
+    g.click('[aria-label="More sets"]'); tk(1500)
+    ok('popup settings: Just today sets the number of sets for the day', dy()['n'][eid] == s0 + 1 and [x for x in cf()['ex'] if x['id'] == eid][0].get('sets', 3) == s0)
+    cl(); op()
+    ok('popup settings: reopening starts on Every workout again', g.locator('.dsg [aria-pressed="true"]').inner_text() == 'Every workout' and g.locator('#dnote').input_value() == 'Elbows in')
+    g.select_option('.dsel', 'time'); tk(1500)
+    ok('popup settings: the max test type can be changed', [x for x in cf()['ex'] if x['id'] == eid][0].get('sec') is True and 'Longest Hold' in g.inner_text('.dsh .dset'))
+    ok('popup settings: no page errors', not g.errs, g.errs)
     b.close()
 
 print('\nALL PASSED' if not fails else f'\n{len(fails)} FAILED: ' + ', '.join(fails)); sys.exit(bool(fails))
