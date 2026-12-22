@@ -485,6 +485,12 @@ with sync_playwright() as p:
     sq = g.evaluate("(()=>{const c=document.querySelector('.act .acd.on');return c?[getComputedStyle(c).borderRadius,getComputedStyle(c).boxShadow]:null})()")
     ok('Activity: done days are soft squircles with no white ring', sq is None or (sq[0] == '38%' and '255, 255, 255' not in sq[1]), sq)
     g.click('nav >> text=History'); g.tick(300)
+    n0 = g.locator('.hmc').count()
+    for _ in range(6):
+        g.evaluate("document.querySelector('.mid').scrollTop=1e7"); g.tick(400)
+    n1 = g.locator('.hmc').count()
+    ok('History: older months load as you scroll down', n0 <= 8 and n1 > n0, (n0, n1))
+    g.evaluate("document.querySelector('.mid').scrollTop=0"); g.tick(200)
     ok('History: no outlined days in the strip', g.locator('.hstr i.fu').count() == 0)
     ok('History: month cards have a day strip', g.locator('.hmc').first.locator('.hstr i').count() >= 28)
     ok('History: a max with added weight says lbs', '12/+10 lbs' in g.inner_text('.mid') or '/+10 lbs' in g.inner_text('.mid'), g.inner_text('.mid')[:300])
