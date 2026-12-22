@@ -337,12 +337,12 @@ with sync_playwright() as p:
     for _ in range(2): rc.click(); g.tick(100); seen.append(rc.inner_text())
     ok('max progress skips 1W and 1M: it cycles 6M and 1Y', seen == ['1Y', '6M', '1Y'], seen)
     g.click('.rln'); g.tick(100)
-    ok('the line button shows a line chart on max progress', g.locator('.rch.ln path').count() >= 1 and g.locator('.rb').count() == 0 and g.locator('.rln path').count() >= 1)
+    ok('the line button shows a line chart on max progress', g.locator('.rch.ln svg circle').count() >= 1 and g.locator('.rb').count() == 0 and g.locator('.rln path').count() >= 1)
     cb = g.locator('.rch.ln svg circle').last.bounding_box(); cr = g.locator('.rch').bounding_box()
     ok('the line runs to the right edge of the chart', abs(cb['x'] + cb['width'] / 2 - (cr['x'] + cr['width'])) < 1.5, (cb, cr))
     g.click('.rln'); g.tick(100); ok('the line button goes back to bars', g.locator('.rb').count() == 1)
     g.click('.ric'); g.tick(100); g.click('.ric'); g.tick(100); ok('and back to volume, where the line button works too', g.locator('.rbox h2').first.inner_text() == 'Volume' and not g.locator('.rln').is_disabled())
-    g.click('.rln'); g.tick(100); ok('volume shows as a line', g.locator('.rch.ln path').count() >= 1); g.click('.rln'); g.tick(100)
+    g.click('.rln'); g.tick(100); ok('volume shows as a line', g.locator('.rch.ln svg circle').count() >= 1); g.click('.rln'); g.tick(100)
     rw = [g.locator('.rbt button').nth(k).bounding_box()['width'] for k in range(3)]; ok('the three chart buttons are the same size', max(rw) - min(rw) < 0.5)
     rc.click(); g.tick(100); ok('after 1y comes 1w when there is no All', rc.inner_text() == '1W')
     ok('no repeated max by test chart', g.locator('text=max by test').count() == 0)
@@ -655,8 +655,17 @@ with sync_playwright() as p:
         if g.locator('.rper').inner_text() == '6M': break
         g.click('.rper'); tk(150)
     ok('workout length: older days without times are estimated and striped, with a note', g.locator('.rb i.est').count() >= 1 and g.locator('.rest').count() == 1)
+    hT = g.locator('.rbox').bounding_box()['height']
+    ok('workout length: the Time average counts timed workouts only', g.locator('.ravl').inner_text().replace('\n', ' ').split()[1] == '5', g.locator('.ravl').inner_text())
+    g.click('.rln'); tk(200)
+    for _ in range(5):
+        if g.locator('.rch.ln circle').count() >= 2: break
+        g.click('.rper'); tk(150)
+    ok('workout length: the line chart dashes and stripes estimated stretches, dots all alike', g.locator('.rch.ln path[stroke-dasharray="4 5"]').count() >= 1 and g.locator('.rch.ln path[fill^="url(#rlp"]').count() >= 1 and len(set(g.eval_on_selector_all('.rch.ln circle', 'e=>e.map(x=>x.getAttribute("fill"))'))) == 1, (g.locator('.rper').inner_text(), g.locator('.rch.ln circle').count(), g.eval_on_selector_all('.rch.ln path', 'e=>e.map(x=>[x.getAttribute("fill"),x.getAttribute("stroke-dasharray")])'), g.eval_on_selector_all('.rch.ln circle', 'e=>e.map(x=>x.getAttribute("fill"))')))
+    g.click('.rln'); tk(200)
     g.click('.ric'); tk(200)
     ok('workout length: the Time option cycles back to Volume', g.locator('.rtt').inner_text() == 'Volume', g.locator('.rtt').inner_text())
+    ok('workout length: the chart card is the same size with or without the note', abs(g.locator('.rbox').bounding_box()['height'] - hT) < 1 and g.locator('.rest.off').count() == 1, (hT, g.locator('.rbox').bounding_box()['height']))
     ok('workout length: no page errors', not g.errs, g.errs)
     b.close()
 
