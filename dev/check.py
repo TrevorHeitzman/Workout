@@ -78,6 +78,7 @@ with sync_playwright() as p:
     FAB = g.locator('.fab').bounding_box()
     log(g).first.click(); g.tick(200)
     ub = g.locator('.und').bounding_box(); fb = g.locator('.fab').bounding_box()
+    ok('the + is dark like the undo button', g.evaluate("getComputedStyle(document.querySelector('.fab')).backgroundColor") == g.evaluate("getComputedStyle(document.querySelector('.und')).backgroundColor"))
     ok('undo is a round icon button next to the +, and the + did not move', g.locator('.und svg').count() == 1 and g.locator('.und').inner_text().strip() == '' and abs((ub['y'] + ub['height'] / 2) - (fb['y'] + fb['height'] / 2)) < 1 and abs(fb['y'] - FAB['y']) < 1, (ub, fb))
     ok('Today can always be scrolled a little, so it bounces', g.evaluate("(()=>{const m=document.querySelector('.mid');return m.scrollHeight>m.clientHeight})()"))
     ok('logging a set saves it', day(g, '2030-04-17')['s']['pushups'] == [16])
