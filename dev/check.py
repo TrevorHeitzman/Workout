@@ -566,6 +566,8 @@ with sync_playwright() as p:
     tx = ' '.join(g.inner_text('.dsh').split())
     ok('Today: the popup shows the name, the max card and history (no hero, no max chart)', tx.startswith('Curls') and g.locator('.dhero').count() == 0 and g.locator('.dsh .mtc').count() == 0 and [x.strip() for x in g.locator('.dsh .dsec h2').all_inner_texts()] == ['History'], tx[:200])
     ok('popup history: a max test row is just the result, no "Max test" words', 'Max test' not in g.inner_text('.dsh .dh') and g.locator('.dsh .dh .g b', has_text='55 lbs').count() >= 1)
+    ups = g.locator('.dsh .dh .dup').all_inner_texts()
+    ok('popup history: a max test that beat the one before shows a green +n', len(ups) >= 1 and all(re.fullmatch(r'\+\d+', u.strip()) for u in ups), ups)
     mt = ' '.join(g.inner_text('.dsh .dmx').split())
     ok('the popup max card: type, %, max/goal, then a bar', mt.startswith('One Rep Max') and '79%' in mt and '55/70 lbs' in mt and g.locator('.dsh .dmx .gsol').count() == 1, mt)
     ok('history shows reps and weight totals', bool(re.search(r'\b\d+ reps\b', g.inner_text('.dh'))) and bool(re.search(r'\b\d{1,2},\d{3} lbs\b', g.inner_text('.dh'))), g.inner_text('.dh')[:200])
