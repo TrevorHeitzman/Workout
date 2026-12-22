@@ -380,7 +380,7 @@ with sync_playwright() as p:
 
     # max tests: weight on rep maxes, weight-only maxes, and goals as 29/100
     S6 = json.loads(json.dumps(SEED)); del S6['app/settings']['tc']; S6['app/settings']['ex'].append(ex('bench', 'bench press', 'slate', 225)); S6['app/settings']['ex'][-1]['mk'] = 'lb'; del S6['app/settings']['wk']
-    g = page(S6); hold(g, g.locator('.week button.now')); g.tick(300); g.locator('.it >> text=Max test').click(); g.tick(300); shot(g, '6b max test with weight')
+    g = page(S6); hold(g, g.locator('.week button.now')); g.tick(300); g.click('.dyseg >> text=Max test'); g.tick(100); g.locator('.dyrow').first.click(); g.tick(300); shot(g, '6b max test with weight')
     ok('exercise names get a capital on every word, once, saved', 'Bench Press' in g.inner_text('body') and 'bench press' not in g.inner_text('body'))
     ok('max test cards look like training cards', g.locator('.card.one.nb').count() == 4 and g.locator('.segs.mx').count() == 4)
     ok('max cards show the number to beat above the bar and the weight below', g.locator('.segs.mx b').first.inner_text() == '20' and g.locator('.wts button').first.inner_text() == 'BW' and g.locator('.wts button').nth(3).inner_text() == 'lbs')
@@ -425,8 +425,12 @@ with sync_playwright() as p:
     g.click('nav >> text=Today'); g.tick(400)
     ok("workouts: a day uses the workout for its weekday", [x.strip() for x in g.locator('.card h2').all_inner_texts()] == ['Push-ups'], g.locator('.card h2').all_inner_texts())
     hold(g, g.locator('.week button.now')); g.tick(300)
-    ok('workouts: holding a day lists the training workouts to pick', [x.split('\n')[0].strip() for x in g.locator('.dwi').all_inner_texts()] == ['Workout', 'Upper Body'], g.locator('.dwi').all_inner_texts())
-    g.locator('.dwi', has_text='Workout').first.click(); g.tick(1500)
+    ok('workouts: holding a day lists the training workouts to pick, names only', [x.strip() for x in g.locator('.dyrow').all_inner_texts()] == ['Workout', 'Upper Body'], g.locator('.dyrow').all_inner_texts())
+    ok('day sheet: Training / Max test switch, no Rest, only the tick highlighted', [x.strip() for x in g.locator('.dyseg button').all_inner_texts()] == ['Training', 'Max test'] and g.locator('[role=dialog] >> text=Rest').count() == 0 and g.locator('.dyrow .dtk.on').count() == 1 and len(set(g.eval_on_selector_all('.dyrow', 'e=>e.map(x=>getComputedStyle(x).backgroundColor)'))) == 1)
+    g.click('.dyseg >> text=Max test'); g.tick(100)
+    ok('day sheet: Max test lists the max test workouts', [x.strip() for x in g.locator('.dyrow').all_inner_texts()] == ['Max Test'], g.locator('.dyrow').all_inner_texts())
+    g.click('.dyseg >> text=Training'); g.tick(100)
+    g.locator('.dyrow', has_text='Workout').first.click(); g.tick(1500)
     ok('workouts: picking one changes that day only', len(g.locator('.card h2').all_inner_texts()) == 3 and db(g)['log/2030-04']['days']['2030-04-17'].get('p') == 'w1')
     g.click('h2:text-is("Push-ups")'); g.tick(600)
     ok('workouts: the popup lists the workouts that have the exercise', [x.strip() for x in g.locator('.dwk .dwr').all_inner_texts()] == ['Workout', 'Upper Body'])
@@ -466,7 +470,7 @@ with sync_playwright() as p:
     ok('no errors with one-line cards', not g.errs, g.errs)
 
     # max test day, set by hand
-    g = page(); hold(g, g.locator('.week button.now')); g.tick(300); g.locator('.it >> text=Max test').click(); g.tick(300); shot(g, '6 max test')
+    g = page(); hold(g, g.locator('.week button.now')); g.tick(300); g.click('.dyseg >> text=Max test'); g.tick(100); g.locator('.dyrow').first.click(); g.tick(300); shot(g, '6 max test')
     ok('max tests fit without scrolling', over(g) <= 0, over(g))
     ok('max test buttons stay inside their cards', g.evaluate("[...document.querySelectorAll('.card')].every(c=>c.getBoundingClientRect().bottom-c.querySelector('.wb').getBoundingClientRect().bottom>=8)"))
     g.locator('.segs.mx button').first.click(); g.tick(200)
