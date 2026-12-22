@@ -656,6 +656,7 @@ with sync_playwright() as p:
         g.click('.rper'); tk(150)
     ok('workout length: older days without times are estimated and striped, with a note', g.locator('.rb i.est').count() >= 1 and g.locator('.rest').count() == 1)
     hT = g.locator('.rbox').bounding_box()['height']
+    ok('workout length: the key reads just Estimate, in the dates row', g.locator('.rsub .rest').inner_text().strip() == 'Estimate')
     ok('workout length: the Time average counts timed workouts only', g.locator('.ravl').inner_text().replace('\n', ' ').split()[1] == '5', g.locator('.ravl').inner_text())
     g.click('.rln'); tk(200)
     for _ in range(5):
@@ -665,7 +666,7 @@ with sync_playwright() as p:
     g.click('.rln'); tk(200)
     g.click('.ric'); tk(200)
     ok('workout length: the Time option cycles back to Volume', g.locator('.rtt').inner_text() == 'Volume', g.locator('.rtt').inner_text())
-    ok('workout length: the chart card is the same size with or without the note', abs(g.locator('.rbox').bounding_box()['height'] - hT) < 1 and g.locator('.rest.off').count() == 1, (hT, g.locator('.rbox').bounding_box()['height']))
+    ok('workout length: the Estimate key sits on the dates row and goes away when nothing is estimated; the card keeps its size', abs(g.locator('.rbox').bounding_box()['height'] - hT) < 1 and g.locator('.rest').count() == 0, (hT, g.locator('.rbox').bounding_box()['height']))
     ok('workout length: no page errors', not g.errs, g.errs)
     b.close()
 
