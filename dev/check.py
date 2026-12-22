@@ -478,6 +478,8 @@ with sync_playwright() as p:
     ok('History: every month folds; only the current one starts open', g.locator('.hmc').count() >= 3 and g.locator('.hmc').first.locator('.hdy, .hz').count() >= 1 and g.locator('.hmc').nth(1).locator('.hdy').count() == 0 and 'reps' not in g.locator('.hmc .hsm').first.inner_text())
     ok('History: month line is just the workout count', re.fullmatch(r'\d+ workouts?', g.locator('.hmc .hsm').first.inner_text().strip()) is not None, g.locator('.hmc .hsm').first.inner_text())
     ok('History: the date sits above the weekday', re.match(r'[A-Z][a-z]{2} \d+\n', g.locator('.hdy > span').first.inner_text()) is not None, g.locator('.hdy > span').first.inner_text())
+    hs = g.evaluate("[...document.querySelectorAll('.hstr')].slice(0,2).map(x=>x.getBoundingClientRect().height)")
+    ok('History: the today dot adds no space under the strip', len(hs) < 2 or abs(hs[0] - hs[1]) < 0.5, hs)
     ok('History: a dot marks today under the current month strip only', g.locator('.hstr i.td').count() == 1 and g.locator('.hmc').first.locator('.hstr i.td').count() == 1)
     g.click('nav >> text=Progress'); g.tick(300)
     wk = g.evaluate("(()=>{const h=document.querySelector('.act .acg.hd');if(!h)return null;const c=[...h.children].map(x=>Math.round(x.getBoundingClientRect().top));return [c.length,new Set(c).size]})()")
