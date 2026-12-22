@@ -104,7 +104,6 @@ label{display:block;font-size:14px;color:var(--mu)}label>input,label>select{marg
 .dsv{display:flex;align-items:center;gap:6px;color:#8e8e93}
 .dset .dsv input{width:80px;min-height:0;height:auto;border:0;background:none;padding:0;box-shadow:none;border-radius:0;font-size:16px;font-weight:500;color:#8e8e93;text-align:right}
 .dsel{position:absolute;inset:0;width:100%;opacity:0}
-.dhint{margin:8px 4px 0;font-size:13px;color:#8e8e93}
 .dsec{margin-top:22px}.dsec>.row{padding:0 4px 10px;align-items:baseline}.dsec h2{font-size:20px;font-weight:800}.dsec>.row .mu{font-size:13px}
 .dlast{border-radius:18px;padding:14px 16px 16px}.dlast>.row b{font-size:16px;font-weight:800}.dlast>.row span{font-size:12.5px;font-weight:700;background:#00000030;padding:5px 10px;border-radius:10px}
 .dbs{display:flex;gap:5px}.dbs>div{text-align:center}.dbs b{display:block;font-size:14px;font-weight:800}.dbs i{display:block;height:4px;width:22px;border-radius:3px;background:#ffffff40;margin:3px 0}.dbs span{font-size:11px;color:#8e8e93;font-weight:600}
@@ -384,9 +383,8 @@ function DSet(e){const s=S.day,td=S.dsm==='t',id=e.id,L=sets(s,id).length,n=td?c
   const Rr=xr?html`${Hd('Rest',['Same after every set',rJoin])}${rs.map(i=>St('After set '+(i+1),rl(rAt(i)),d=>setR([i],cr(rAt(i)+15*d)),'rest, after set '+(i+1),{ind:1}))}`:St('Rest between sets',rl(rAt(0)),d=>setR(td?rs:[0],cr(rAt(0)+15*d)),'rest',{sub:n>2&&['Different each set',rSplit]});
   const tt=e.mk==='lb'?'One Rep Max':e.sec?'Longest Hold':'Max Reps',gu=e.sec?'sec':e.mk==='lb'?'lbs':'reps';
   return html`<div class="dsec dset" style=${'--c:'+C(e)[3]}><div class="row sp"><h2>Settings</h2></div>
-  <div class="sg dsg"><button aria-pressed=${!td} onClick=${()=>setS({dsm:0,dxw:0,dxr:0})}>Every workout</button><button aria-pressed=${td} onClick=${()=>setS({dsm:'t',dxw:0,dxr:0})}>${s===today()?'Just today':'Just '+wd(s)}</button></div>
+  <div class="sg dsg"><button aria-pressed=${!td} onClick=${()=>setS({dsm:0,dxw:0,dxr:0})}>Every Workout</button><button aria-pressed=${td} onClick=${()=>setS({dsm:'t',dxw:0,dxr:0})}>${s===today()?'Just Today':'Just '+wd(s)}</button></div>
   <div class="box dsb">${St('Sets a day',n,d=>td?day(x=>{(x.n??={})[id]=Math.max(Math.max(1,L),Math.min(10,n+d))}):cfgUp(()=>{e.sets=Math.max(1,Math.min(10,n+d))}),'sets')}${W}${Rr}</div>
-  <p class="dhint">${td?(s===today()?'Only for today.':'Only for '+fmt(s,{weekday:'long'})+'.')+' Your plan stays the same.':'Changes your plan from today on.'}</p>
   <div class="box dsb" style="margin-top:12px"><label class="dsr"><span>Goal</span><span class="dsv"><input id=${'dgoal-'+id} type="number" inputmode="numeric" placeholder="None" disabled=${!ready} value=${e.goal||''} onChange=${v=>{const t=v.target.value.trim();e.goal=t===''||+t<=0?0:num(t,1,9999,e.goal||1);saveCfg();v.target.value=e.goal||'';R()}}/>${e.goal?gu:''}</span></label><label class="dsr"><span>Max test</span><span class="dsv">${tt}${svCh}</span><select class="dsel" id=${'dmk-'+id} disabled=${!ready} onChange=${v=>{setKind(e,v.target.value);e.kd=today();e.goal=0;saveCfg();R()}}>${[['reps','Max Reps'],['lb','One Rep Max'],['time','Longest Hold']].map(([k,t])=>html`<option value=${k} selected=${(e.sec?'time':e.mk==='lb'?'lb':'reps')===k}>${t}</option>`)}</select></label></div></div>`}
 function Detail(e,inl){const col=C(e),c=col[3],T=today(),lb=e.mk==='lb',tm=!!e.sec,un=tm?' sec':lb?' lbs':' reps',kd=e.kd||'',gr=`background:linear-gradient(135deg,${col[0]},${col[1]})`;
   const ses=Object.keys(days).filter(d=>d>=kd&&sets(d,e.id).length).sort().map(d=>({d,r:sets(d,e.id),w:sets(d,e.id).map((_,i)=>wOf(d,e,i))}));
