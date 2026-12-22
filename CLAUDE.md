@@ -94,7 +94,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 - 22 Dec (he asked; his pick C of three): History is a card per month, newest first (`.hmc`): the month name, "N workouts" (no reps, no new bests, he asked), and a strip with a block per day of the month: workout days orange (#f58a3c), max test days bright yellow (#ffd60a), clearly different on purpose (he asked). Every month folds; only the current month starts open. Tapping a month opens or folds it (`S.hx`, `op()`), the › turns down when open. No week cards any more.
 - A max with added weight reads "12/+10 lbs" (22 Dec, he asked).
 - Speed (22 Dec, he found History slow to open): only the 8 newest months are drawn at first, older ones load in batches of 12 as he scrolls near the end (`S.hm`, `.hsen`); each month card is kept and reused until something changes (`HCache`, keyed on `chg`, open state, today and its days); date text is cached (`fmt`).
-- A small grey dot (4 px, #8e8e93) sits under today's block in the current month's strip (`.hstr i.td`; 22 Dec, he asked; it was white and 5 px at first). It takes no room of its own: the strip has no extra space under it (22 Dec, he asked).
+- A small grey triangle pointing up (8 wide, 5 tall, #8e8e93) sits under today's block in the current month's strip (`.hstr i.td`; 22 Dec, he asked; before that a dot, white 5 px, then grey 4 px). It takes no room of its own: the strip has no extra space under it (22 Dec, he asked).
 - Days still to come were outlined in the strip for a moment (22 Dec) and undone at his request.
 - A set or max of a single rep with weight shows the weight in bold and the 1 soft ("1/45", "1/+45 lbs"; 22 Dec, he asked).
 
