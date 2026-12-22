@@ -590,4 +590,36 @@ W, H = 300, 606; sheet = Image.new('RGB', (W * 7, H * ((len(pics) + 6) // 7)), '
 for i, f in enumerate(pics):
     im = Image.open(f).convert('RGB'); im.thumbnail((W - 6, H - 6)); sheet.paste(im, (W * (i % 7), H * (i // 7)))
 sheet.save(shots / 'all.png')
+# rest timer
+with sync_playwright() as p:
+    cx = '/opt/pw-browsers/chromium'
+    b = p.chromium.launch(executable_path=cx) if os.path.exists(cx) else p.chromium.launch()
+    c = b.new_context(viewport={'width': 402, 'height': 812}, timezone_id='America/Chicago'); g = c.new_page(); g.errs = []
+    g.on('pageerror', lambda e: g.errs.append(str(e)[:300])); g.clock.install(time=WED)
+    g.add_init_script(f"if(!localStorage.getItem('{KEY}'))localStorage.setItem('{KEY}',{json.dumps(json.dumps(SEED))})")
+    g.goto(URL); tk = lambda ms: (g.clock.run_for(ms), g.wait_for_timeout(80)); tk(900)
+    ok('rest timer: nothing shows before a set is logged', g.locator('.rt').count() == 0)
+    g.locator('.card').first.locator('.wb.g').click(); tk(300)
+    ok('rest timer: logging a set starts it at 1:30 between undo and +', g.locator('.rt').count() == 1 and g.locator('.rt b').inner_text() == '1:30' and g.locator('.und').count() == 1 and g.locator('.fab').count() == 1, g.locator('.slot').inner_html()[:300])
+    ok('rest timer: icon and time only, no "Rest" text', 'Rest' not in g.locator('.rt').inner_text())
+    tk(10000); ok('rest timer: counts down', g.locator('.rt b').inner_text() == '1:20', g.locator('.rt b').inner_text())
+    g.locator('.rt').click(); tk(200)
+    ok('rest timer: a tap opens − time + with close and skip in place of undo and +', g.locator('.rto').count() == 1 and g.locator('[aria-label="Close timer"]').count() == 1 and g.locator('[aria-label="Skip rest"]').count() == 1 and g.locator('.fab').count() == 0)
+    g.click('[aria-label="15 seconds more"]'); tk(100); ok('rest timer: + adds 15 seconds', g.locator('.rto b').inner_text() == '1:35', g.locator('.rto b').inner_text())
+    g.click('[aria-label="15 seconds less"]'); g.click('[aria-label="15 seconds less"]'); tk(100); ok('rest timer: − takes 15 off', g.locator('.rto b').inner_text() in ('1:04', '1:05'), g.locator('.rto b').inner_text())
+    tk(5500); ok('rest timer: closes back to the small pill after a few seconds', g.locator('.rto').count() == 0 and g.locator('.rt').count() == 1 and g.locator('.fab').count() == 1)
+    tk(61000); ok('rest timer: at zero it just goes away', g.locator('.rt').count() == 0)
+    g.locator('.card').first.locator('.wb.g').click(); tk(300); g.locator('.rt').click(); tk(100); g.click('[aria-label="Skip rest"]'); tk(200)
+    ok('rest timer: skip ends it and brings the + back', g.locator('.rt').count() == 0 and g.locator('.fab').count() == 1)
+    g.locator('.card').first.locator('.wb.g').click(); tk(300)
+    ok("rest timer: no timer after an exercise's last set", g.locator('.rt').count() == 0)
+    g.click('nav >> text=You'); tk(300); g.locator('details').nth(1).locator('summary').click(); tk(200)
+    sel = g.locator('details').nth(1).locator('select[id^="rest-"]')
+    ok('rest timer: You has "Rest between sets", 1:30 to start', sel.count() == 1 and sel.evaluate("e=>e.selectedOptions[0].textContent") == '1:30')
+    sel.select_option('0'); tk(200); g.click('nav >> text=Today'); tk(300)
+    g.locator('.card').nth(1).locator('.wb.g').click(); tk(300)
+    ok('rest timer: Off in You means no timer for that exercise', g.locator('.rt').count() == 0 and g.locator('.card').nth(1).locator('.segs b.on').count() == 1)
+    ok('rest timer: no page errors', not g.errs, g.errs)
+    b.close()
+
 print('\nALL PASSED' if not fails else f'\n{len(fails)} FAILED: ' + ', '.join(fails)); sys.exit(bool(fails))
