@@ -430,7 +430,7 @@ with sync_playwright() as p:
     ok("workouts: a day uses the workout for its weekday", [x.strip() for x in g.locator('.card h2').all_inner_texts()] == ['Push-ups'], g.locator('.card h2').all_inner_texts())
     hold(g, g.locator('.week button.now')); g.tick(300)
     ok('workouts: holding a day lists the training workouts to pick, names only', [x.strip() for x in g.locator('.dyrow').all_inner_texts()] == ['Workout', 'Upper Body'], g.locator('.dyrow').all_inner_texts())
-    ok('day sheet: Training / Max test switch, no Rest, only the tick highlighted', [x.strip() for x in g.locator('.dyseg button').all_inner_texts()] == ['Training', 'Max test'] and g.locator('[role=dialog] >> text=Rest').count() == 0 and g.locator('.dyrow .dtk.on').count() == 1 and len(set(g.eval_on_selector_all('.dyrow', 'e=>e.map(x=>getComputedStyle(x).backgroundColor)'))) == 1)
+    ok('day sheet: Training / Max test / Rest switch, only the tick highlighted', [x.strip() for x in g.locator('.dyseg button').all_inner_texts()] == ['Training', 'Max test', 'Rest'] and g.locator('.dyrow .dtk.on').count() == 1 and len(set(g.eval_on_selector_all('.dyrow', 'e=>e.map(x=>getComputedStyle(x).backgroundColor)'))) == 1)
     g.click('.dyseg >> text=Max test'); g.tick(100)
     ok('day sheet: Max test lists the max test workouts', [x.strip() for x in g.locator('.dyrow').all_inner_texts()] == ['Max Test'], g.locator('.dyrow').all_inner_texts())
     g.click('.dyseg >> text=Training'); g.tick(100)
@@ -464,7 +464,7 @@ with sync_playwright() as p:
     # scheduled days, free days, goal met early, the workout line and session timer (23 Dec)
     SC = json.loads(json.dumps(SEED)); SC['app/settings']['wk'][0]['days'] = [2, 4]
     g = page(SC, keep_wk=True)
-    ok('free day: a day with nothing scheduled shows the free day card, no exercise cards', g.locator('.fsky').count() == 1 and g.locator('.card').count() == 0 and g.locator('.wlrow').count() == 0)
+    ok('free day: a day with nothing scheduled shows the free day card, no exercise cards, a Rest pill', g.locator('.fsky').count() == 1 and g.locator('.card').count() == 0 and g.locator('.wlp').inner_text().strip() == 'Rest')
     ok('free day: the workouts are buttons under it', [x.strip() for x in g.locator('.fpl button').all_inner_texts()] == ['Workout', 'Max Test'], g.locator('.fpl button').all_inner_texts())
     ok('scheduled days keep their dot, free days have none', g.locator('.week button', has_text='Thu').locator('.dot').count() == 1 and g.locator('.week button', has_text='Fri').locator('.dot').count() == 0)
     g.locator('.fpl button', has_text='Workout').click(); g.tick(400)
@@ -517,7 +517,7 @@ with sync_playwright() as p:
     for _ in range(3):
         q = g.locator('.card').first.bounding_box(); y = q['y'] + q['height'] / 2
         g.mouse.move(q['x'] + 300, y); g.mouse.down(); g.mouse.move(q['x'] + 150, y, steps=4); g.mouse.move(q['x'] + 20, y, steps=4); g.mouse.up(); g.tick(600)
-    ok('an emptied day shows the free day card and the workouts', g.locator('.card').count() == 0 and g.locator('.fsky').count() == 1 and g.locator('.fpl button').count() == 2 and g.locator('.wlrow').count() == 0, g.locator('.card').count())
+    ok('an emptied day shows the free day card and the workouts', g.locator('.card').count() == 0 and g.locator('.fsky').count() == 1 and g.locator('.fpl button').count() == 2 and g.locator('.wlp').inner_text().strip() == 'Rest', g.locator('.card').count())
     ok('no errors with the timer fixes', not g.errs, g.errs); g.close()
     g = page()
     for _ in range(12):
@@ -534,6 +534,16 @@ with sync_playwright() as p:
     g.close()
     g = page(dict(SEED, **{'app/settings': dict(SEED['app/settings'], wk=[{'id':'w1','name':'Upper Body','k':'train','ex':[e['id'] for e in SEED['app/settings']['ex']],'days':[2,5]},{'id':'m1','name':'Max Test','k':'max','ex':[e['id'] for e in SEED['app/settings']['ex']],'days':[]}])}), keep_wk=True)
     fb = g.locator('.fsky').bounding_box() if g.locator('.fsky').count() else None
+    ok('a free day shows a Rest pill top left', g.locator('.wlp').count() == 1 and g.locator('.wlp').inner_text().strip() == 'Rest')
+    g.locator('.wlp').click(); g.tick(600)
+    ok('the Rest pill opens the day sheet on its Rest tab, Rest ticked', g.locator('.dyseg button[aria-pressed=true]').inner_text().strip() == 'Rest' and g.locator('.dyrow[aria-pressed=true]').inner_text().strip() == 'Rest')
+    g.locator('section.sh button[aria-label=Close]').click(); g.tick(600)
+    g.locator('button:has-text("19")').first.click(); g.tick(600)
+    ok('a scheduled day still shows its workout pill', 'Upper Body' in g.locator('.wlp').inner_text())
+    g.locator('.wlp').click(); g.tick(600)
+    g.locator('.dyseg button', has_text='Rest').click(); g.tick(300)
+    g.locator('.dyrow', has_text='Rest').click(); g.tick(800)
+    ok('picking Rest makes a workout day a rest day with the free day card', db(g)['log/2030-04']['days']['2030-04-19'].get('type') == 'rest' and g.locator('.fsky').count() == 1 and g.locator('.wlp').inner_text().strip() == 'Rest' and g.locator('.card').count() == 0)
     ok('free day card: night twin of the done card, 132 tall, Free Day, the crew asleep', fb and round(fb['height']) == 132 and g.locator('.fsky h2').inner_text() == 'Free Day' and g.locator('.fsky .fcrew > span').count() == 3, fb)
     g.close()
     # tap a number to type one (23 Dec)
