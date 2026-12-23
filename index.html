@@ -373,8 +373,11 @@ const tsOf=(d,id)=>{const n=sets(d,id).length||(mx(d,id)?1:0);return n?(rec(d).t
  seg=(d,a,b,r,tl)=>{const z=pzEnd(d,a,b);return b-z>r+IDLE?z-a-pzOv(d,a,z,tl)+r+IDLE:b-a-pzOv(d,a,b,tl)},
  act=(d,ids,live)=>{const L=tsR(d,ids),tl=L.map(x=>x[0]);if(!L.length)return{ms:0,st:''};let ms=45e3;for(let i=1;i<L.length;i++){const[a,r]=L[i-1];ms+=Math.max(0,seg(d,a,L[i][0],r,tl))}
   const[a,r]=L[L.length-1];let st='';if(live){const now=Date.now();if((rec(d).tp||[]).some(([p,q])=>q==null&&p>=a)){st='pm';ms+=Math.max(0,now-a-pzOv(d,a,now,tl))}else{st=now-pzEnd(d,a,now)>r+IDLE?'pa':'run';ms+=Math.max(0,seg(d,a,now,r,tl))}}return{ms,st,a,r}},
- wMin=d=>rec(d).wm||(wSpan(d)?Math.max(1,Math.round(act(d).ms/6e4)):0),
- exMin=(d,e)=>tsOf(d,e.id).length?Math.max(1,Math.round(act(d,[e.id]).ms/6e4)):0,
+ /* too fast to be real (23 Dec, he asked): sets logged in a rush, like all at the end, take less than half the estimate (45 s a set plus its rest,
+    1 min between exercises): then the estimate is used */
+ dEst=d=>{const l=E().filter(e=>tsOf(d,e.id).length);return l.reduce((a,e)=>a+exEst(d,e)*60,0)+Math.max(0,l.length-1)*60},
+ wMin=d=>{if(rec(d).wm)return rec(d).wm;if(!wSpan(d))return 0;const a=act(d).ms/1e3,m=dEst(d);return Math.max(1,Math.round((a<m/2?m:a)/60))},
+ exMin=(d,e)=>{if(!tsOf(d,e.id).length)return 0;const a=act(d,[e.id]).ms/1e3,m=exEst(d,e)*60;return Math.max(1,Math.round((a<m/2?m:a)/60))},
  exEst=(d,e)=>{const n=sets(d,e.id).length;return n?Math.max(1,Math.round((n*45+(n-1)*(rest(e)||60))/60)):0},
  hm=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''),
  clk=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),

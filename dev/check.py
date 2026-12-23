@@ -517,6 +517,13 @@ with sync_playwright() as p:
         g.mouse.move(q['x'] + 300, y); g.mouse.down(); g.mouse.move(q['x'] + 150, y, steps=4); g.mouse.move(q['x'] + 20, y, steps=4); g.mouse.up(); g.tick(600)
     ok('an emptied day shows the free day card and the workouts', g.locator('.card').count() == 0 and g.locator('.fsky').count() == 1 and g.locator('.fpl button').count() == 2 and g.locator('.wlrow').count() == 0, g.locator('.card').count())
     ok('no errors with the timer fixes', not g.errs, g.errs); g.close()
+    g = page()
+    for _ in range(12):
+        if not log(g).count(): break
+        log(g).first.click(); g.tick(2000)
+    g.tick(4000)
+    ok('workout length: sets logged in a rush use the estimate (9 sets: 3 × 5 min + 2 min between)', '17 min workout' in g.inner_text('.pwl'), g.inner_text('.pwl') if g.locator('.pwl').count() else 'no summary')
+    g.close()
     # tap a number to type one (23 Dec)
     g = page(); typ = lambda loc, v: (loc.click(), g.tick(50), g.keyboard.type(v), g.keyboard.press('Enter'), g.tick(200))
     log(g).first.click(); g.tick(300)
