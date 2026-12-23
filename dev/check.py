@@ -532,6 +532,10 @@ with sync_playwright() as p:
     tdb = g.evaluate("(()=>{const t=document.querySelector('.act .acd.on.td'),o=[...document.querySelectorAll('.act .acd.on')].find(x=>!x.classList.contains('td'))||document.querySelector('.act .acd:not(.td)');if(!t)return null;const a=t.getBoundingClientRect(),b=o.getBoundingClientRect(),s=getComputedStyle(t);return [Math.round(a.width)===Math.round(b.width),s.backgroundClip,s.boxShadow.includes('inset')]})()")
     ok('activity: a done today has a ring in its colour, the same size as other days', tdb and tdb[0] and tdb[1] == 'content-box' and tdb[2], tdb)
     g.close()
+    g = page(dict(SEED, **{'app/settings': dict(SEED['app/settings'], wk=[{'id':'w1','name':'Upper Body','k':'train','ex':[e['id'] for e in SEED['app/settings']['ex']],'days':[2,5]},{'id':'m1','name':'Max Test','k':'max','ex':[e['id'] for e in SEED['app/settings']['ex']],'days':[]}])}), keep_wk=True)
+    fb = g.locator('.fsky').bounding_box() if g.locator('.fsky').count() else None
+    ok('free day card: night twin of the done card, 132 tall, Free Day, the crew asleep', fb and round(fb['height']) == 132 and g.locator('.fsky h2').inner_text() == 'Free Day' and g.locator('.fsky .fcrew > span').count() == 3, fb)
+    g.close()
     # tap a number to type one (23 Dec)
     g = page(); typ = lambda loc, v: (loc.click(), g.tick(50), g.keyboard.type(v), g.keyboard.press('Enter'), g.tick(200))
     log(g).first.click(); g.tick(300)
