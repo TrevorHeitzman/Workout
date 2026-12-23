@@ -32,12 +32,12 @@ def ok(name, cond, extra=''):
 with sync_playwright() as p:
     cx = '/opt/pw-browsers/chromium'
     b = p.chromium.launch(executable_path=cx) if os.path.exists(cx) else p.chromium.launch()
-    def page(seed=SEED, w=402, hh=812, real_clock=False):
+    def page(seed=SEED, w=402, hh=812, real_clock=False, keep_wk=False):
         c = b.new_context(viewport={'width': w, 'height': hh}, timezone_id='America/Chicago', accept_downloads=True)
         g = c.new_page(); g.set_default_timeout(6000); g.errs = []
         g.on('pageerror', lambda e: g.errs.append(str(e)[:300]))
         if not real_clock: g.clock.install(time=WED)
-        if seed and seed is not SEED and 'app/settings' in seed:   # its own exercises: let the app make its workouts from them
+        if seed and seed is not SEED and 'app/settings' in seed and not keep_wk:   # its own exercises: let the app make its workouts from them
             seed = json.loads(json.dumps(seed)); seed['app/settings'].pop('wk', None)
         if seed: g.add_init_script(f"if(!localStorage.getItem('{KEY}'))localStorage.setItem('{KEY}',{json.dumps(json.dumps(seed))})")
         g.goto(URL); g.evaluate("document.documentElement.style.setProperty('--sb','34px')")
@@ -457,13 +457,43 @@ with sync_playwright() as p:
     ok('bodyweight: pull-ups count the whole bodyweight in pounds lifted', '2,160 lbs' in g.inner_text('.dsh .dh'), g.inner_text('.dsh .dh')[:200])
     g.close()
 
+    # scheduled days, free days, goal met early, the workout line and session timer (23 Dec)
+    SC = json.loads(json.dumps(SEED)); SC['app/settings']['wk'][0]['days'] = [2, 4]
+    g = page(SC, keep_wk=True)
+    ok('free day: a day with nothing scheduled shows the free day card, no exercise cards', g.locator('.fsky').count() == 1 and g.locator('.card').count() == 0 and g.locator('.wlrow').count() == 0)
+    ok('free day: the workouts are buttons under it', [x.strip() for x in g.locator('.fpl button').all_inner_texts()] == ['Workout', 'Max Test'], g.locator('.fpl button').all_inner_texts())
+    ok('scheduled days keep their dot, free days have none', g.locator('.week button', has_text='Thu').locator('.dot').count() == 1 and g.locator('.week button', has_text='Fri').locator('.dot').count() == 0)
+    g.locator('.fpl button', has_text='Workout').click(); g.tick(400)
+    ok('free day: tapping a workout loads it for that day, with undo', g.locator('.card').count() == 3 and day(g, '2030-04-17').get('p') == 'w1' and g.locator('.und').count() == 1)
+    g.click('[aria-label="Undo"]'); g.tick(300)
+    ok('free day: undo makes it free again, and the removed pick stays removed in the saved log (a deep merge kept it)', g.locator('.fsky').count() == 1 and not day(g, '2030-04-17').get('p'), (g.locator('.fsky').count(), day(g, '2030-04-17'), g.locator('.und').count()))
+    g.close()
+    g = page()
+    ok('workout line: the day\'s workout in a pill, timer at 0:00 before the first set', g.locator('.wlp').inner_text().strip() == 'Workout' and g.locator('.stm.idle').inner_text().strip() == '0:00')
+    log(g).first.click(); g.tick(65000)
+    ok('workout line: the timer runs from the first set', g.locator('.stm.run').count() == 1 and g.locator('.stm.run').inner_text().strip().startswith('1:'), g.locator('.stm').inner_text())
+    g.click('.wlp'); g.tick(300)
+    ok('workout line: tapping the pill opens the day sheet', g.locator('.dyseg').count() == 1)
+    g.close()
+    SG = json.loads(json.dumps(SEED)); SG['app/settings']['wk'][0]['days'] = [0, 1, 2, 3, 4, 5, 6]
+    SG['log/2030-04']['days']['2030-04-15'] = {'type': 'train', 's': {'pushups': [10]}, 'm': {}}; SG['log/2030-04']['days']['2030-04-16'] = {'type': 'train', 's': {'pushups': [10]}, 'm': {}}
+    g = page(SG, keep_wk=True)
+    ok('goal met early: the rest of the week turns into free days', g.locator('.fsky').count() == 1 and 'Weekly goal done' in g.inner_text('.fsky') and g.locator('.week button', has_text='Thu').locator('.dot.clr').count() == 1)
+    g.click('nav >> text=You'); g.tick(300)
+    ok('You has the goal early choice, on Clear the rest', g.locator('.gebx').count() == 1 and g.locator('.gebx [aria-pressed=true]').inner_text().strip() == 'Clear the rest')
+    g.click('.gebx >> text=Keep my days'); g.tick(300); g.click('nav >> text=Today'); g.tick(300)
+    ok('goal met early: Keep my days leaves them on the plan', g.locator('.fsky').count() == 0 and g.locator('.card').count() == 3 and db(g)['app/settings'].get('ge') == 'keep')
+    ok('no errors with scheduled days', not g.errs, g.errs); g.close()
+
     # more than 3 exercises: every card turns into one line so all fit
     S5 = json.loads(json.dumps(SEED)); S5['app/settings']['ex'] += [ex('squats', 'Squats', 'green', 60), ex('dips', 'Dips', 'gold', 30)]
     g = page(S5); shot(g, '1c five exercises')
     ok('5 exercises use one-line cards', g.locator('.card.one').count() == 5)
-    ok('5 exercises fit without scrolling', over(g) <= 0, over(g))
-    lc, fb = g.locator('.card.one').last.bounding_box(), g.locator('.fab').bounding_box()
-    ok('the floating button covers no card', lc['y'] + lc['height'] <= fb['y'], (lc, fb))
+    ok('5 exercises scroll only a little under the workout line', over(g) <= 50, over(g))
+    g4 = page(dict(S5, **{'app/settings': dict(S5['app/settings'], ex=S5['app/settings']['ex'][:4])}))
+    ok('4 exercises fit without scrolling, with the workout line', over(g4) <= 0 and g4.locator('.wlrow').count() == 1, over(g4))
+    lc, fb = g4.locator('.card.one').last.bounding_box(), g4.locator('.fab').bounding_box()
+    ok('the floating button covers no card', lc['y'] + lc['height'] <= fb['y'], (lc, fb)); g4.close()
     ok('one-line log buttons are easy to tap', all(min(x['width'], x['height']) >= 44 for x in (g.locator('.card.one .wb').nth(i).bounding_box() for i in range(5))))
     log(g).nth(3).click(); g.tick(200)
     ok('logging from a one-line card saves it', len(day(g, '2030-04-17')['s'].get('squats', [])) == 1, day(g, '2030-04-17'))
@@ -501,6 +531,7 @@ with sync_playwright() as p:
     g.goto(URL + '?demo'); g.tick(900)
     dm = json.loads(g.evaluate("localStorage.getItem('workout-tracker-demo')") or '{}')
     ok('demo mode fills its own log', len(dm.get('app/settings', {}).get('ex', [])) == 5 and sum(k.startswith('log/') for k in dm) >= 3)
+    if g.locator('.fpl button', has_text='Upper Body').count(): g.locator('.fpl button', has_text='Upper Body').click(); g.tick(400)
     ok('demo mode leaves the real log alone', g.evaluate(f"localStorage.getItem('{KEY}')") == real and 'Curls' in g.inner_text('body'))
     cw = g.locator('.card', has_text='Curls').first.locator('.wts button').all_inner_texts()
     ok('a lift with a set weight shows a plain number, no +', cw and all(x.isdigit() for x in cw), cw)
@@ -624,7 +655,9 @@ with sync_playwright() as p:
     ok('the exercise pills stay at the top while scrolling', abs(g.locator('.pick').bounding_box()['y'] - y0) < 1, (y0, g.locator('.pick').bounding_box()))
     g.evaluate("()=>{const m=[...document.querySelectorAll('.mid')].find(x=>x.offsetParent);m.scrollTop=0}"); g.tick(100)
     ok('no pounds lifted box without weight', 'Pounds lifted' not in g.inner_text('.mid'))
-    g.click('nav >> text=Today'); g.tick(300); g.click('h2:text-is("Curls")'); g.tick(300)
+    g.click('nav >> text=Today'); g.tick(300)
+    if g.locator('.fpl button', has_text='Upper Body').count(): g.locator('.fpl button', has_text='Upper Body').click(); g.tick(400)
+    g.click('h2:text-is("Curls")'); g.tick(300)
     tx = ' '.join(g.inner_text('.mid').split())
     tx = ' '.join(g.inner_text('.dsh').split())
     ok('Today: the popup shows the name, the max card and history (no hero, no max chart)', tx.startswith('Curls') and g.locator('.dhero').count() == 0 and g.locator('.dsh .mtc').count() == 0 and [x.strip() for x in g.locator('.dsh .dsec h2').all_inner_texts()] == ['Settings', 'History'], tx[:200])

@@ -23,10 +23,11 @@ if(DEMO&&D['app/settings']?.dv!==5){const z=n=>String(n).padStart(2,'0'),ds=t=>t
    const o={type:'train',s,w:W,m:{},p:wk.id};if(t>=YR)o.ts=T;put1(t,o)}}
  D=docs;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}const subs=new Set(),cp=x=>x===undefined?x:JSON.parse(JSON.stringify(x));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){throw{code:'quota_exceeded'}}},fire=()=>subs.forEach(f=>f());
-const merge=(a,b)=>{for(const k in b)a[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'?merge(a[k],b[k]):cp(b[k]);return a};
+// update: each day sent replaces the saved day whole, so a field removed from a day stays removed (23 Dec; a deep merge kept them)
+const upd=(a,b)=>{for(const k in b)a[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'?Object.assign(a[k],cp(b[k])):cp(b[k]);return a};
 const snap=(id,b)=>({id,exists:b!==undefined,data:()=>cp(b),metadata:{fromCache:false,hasPendingWrites:false}}),on=f=>{subs.add(f);setTimeout(f,0);return()=>subs.delete(f)};
 const put=(p,v)=>{const old=D[p];D[p]=v;try{save()}catch(e){old===undefined?delete D[p]:D[p]=old;throw e}setTimeout(fire,0)};
-const db={doc:p=>({async set(v){put(p,cp(v))},async update(v){if(!D[p])throw{code:'invalid_argument'};put(p,merge(cp(D[p]),v))},onSnapshot:f=>on(()=>f(snap(p.split('/').pop(),D[p])))}),
+const db={doc:p=>({async set(v){put(p,cp(v))},async update(v){if(!D[p])throw{code:'invalid_argument'};put(p,upd(cp(D[p]),v))},onSnapshot:f=>on(()=>f(snap(p.split('/').pop(),D[p])))}),
  collection:c=>({onSnapshot:f=>on(()=>f({docs:Object.keys(D).filter(k=>k.startsWith(c+'/')).map(k=>snap(k.slice(c.length+1),D[k])),metadata:{fromCache:false}}))})};
 async function give(name,data,type){const f=new File([data],name,{type});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 window.claude={use:async n=>n==='db'?db:n==='downloads'?{save:o=>give(o.filename,o.data,'text/csv')}:null};
