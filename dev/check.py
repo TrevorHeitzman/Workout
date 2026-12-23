@@ -536,6 +536,10 @@ with sync_playwright() as p:
     fb = g.locator('.fsky').bounding_box() if g.locator('.fsky').count() else None
     ok('free day card: night twin of the done card, 132 tall, Free Day, the crew asleep', fb and round(fb['height']) == 132 and g.locator('.fsky h2').inner_text() == 'Free Day' and g.locator('.fsky .fcrew > span').count() == 3, fb)
     g.close()
+    g = page()
+    hl = g.evaluate("getComputedStyle(document.querySelector('.card'),'::after').boxShadow")
+    ok('cards have a faint white hairline edge', 'inset' in hl and '1px' in hl, hl)
+    g.close()
     # tap a number to type one (23 Dec)
     g = page(); typ = lambda loc, v: (loc.click(), g.tick(50), g.keyboard.type(v), g.keyboard.press('Enter'), g.tick(200))
     log(g).first.click(); g.tick(300)
