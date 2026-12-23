@@ -392,7 +392,7 @@ with sync_playwright() as p:
 
     # max tests: weight on rep maxes, weight-only maxes, and goals as 29/100
     S6 = json.loads(json.dumps(SEED)); del S6['app/settings']['tc']; S6['app/settings']['ex'].append(ex('bench', 'bench press', 'slate', 225)); S6['app/settings']['ex'][-1]['mk'] = 'lb'; del S6['app/settings']['wk']
-    g = page(S6); hold(g, g.locator('.week button.now')); g.tick(300); g.click('.dyseg >> text=Max test'); g.tick(100); g.locator('.dyrow').first.click(); g.tick(300); shot(g, '6b max test with weight')
+    g = page(S6); hold(g, g.locator('.week button.now')); g.tick(300); g.click('.dyseg >> text=Max test'); g.tick(100); g.locator('.dyrow').first.click(); g.tick(300); g.locator('section.sh button[aria-label=Close]').click(); g.tick(500); shot(g, '6b max test with weight')
     ok('exercise names get a capital on every word, once, saved', 'Bench Press' in g.inner_text('body') and 'bench press' not in g.inner_text('body'))
     ok('max test cards look like training cards', g.locator('.card.one.nb').count() == 4 and g.locator('.segs.mx').count() == 4)
     ok('max cards show the number to beat above the bar and the weight below', g.locator('.segs.mx b').first.inner_text() == '20' and g.locator('.wts button').first.inner_text() == 'BW' and g.locator('.wts button').nth(3).inner_text() == 'lbs')
@@ -565,13 +565,23 @@ with sync_playwright() as p:
     ok('one workout: one pill, its cards', g.locator('.wlp').count() == 1 and g.locator('.card').count() == 2)
     g.locator('.wlp').click(); g.tick(600)
     g.locator('.dyrow', has_text='Arms').click(); g.tick(500)
-    ok('the day sheet stays open and ticks both workouts', g.locator('.dyrow .dtk.on').count() == 2 and 'Pick as many' in g.inner_text('section.sh'))
+    ok('the day sheet stays open and ticks both workouts', g.locator('.dyrow .dtk.on').count() == 2 and 'Tap to add or remove' in g.inner_text('section.sh'))
     g.locator('section.sh button[aria-label=Close]').click(); g.tick(600)
     pills = [x.strip() for x in g.locator('.wlp').all_inner_texts()]
     ids = g.eval_on_selector_all('.mid .wlp, .mid .card h2', 'e=>e.map(x=>x.textContent.trim())')
     ok('two workouts: the second has its own pill after the first one\'s cards', pills == ['Upper Body', 'Arms'] and ids == ['Upper Body', 'Push-ups', 'Pull-ups', 'Arms', 'Curls'] and db(g)['log/2030-04']['days']['2030-04-17'].get('pp') == ['w1', 'w2'], (pills, ids))
     g.locator('.wlp').first.click(); g.tick(600); g.locator('.dyrow', has_text='Upper Body').click(); g.tick(500); g.locator('section.sh button[aria-label=Close]').click(); g.tick(600)
     ok('unticking a workout takes its pill and cards away', [x.strip() for x in g.locator('.wlp').all_inner_texts()] == ['Arms'] and g.locator('.card').count() == 1)
+    g.close()
+    S2 = two([5]); S2['app/settings']['wk'][2]['ex'] = ['curls']
+    g = page(S2, keep_wk=True)
+    g.locator('.wlp').click(); g.tick(600); g.locator('.dyseg button', has_text='Max test').click(); g.tick(300)
+    g.locator('.dyrow', has_text='Max Test').click(); g.tick(500); g.locator('section.sh button[aria-label=Close]').click(); g.tick(600)
+    pills = [x.strip() for x in g.locator('.wlp').all_inner_texts()]
+    ok('a max test workout can join a training day: its own pill, max cards for its exercises', pills == ['Upper Body', 'Max Test'] and g.locator('.card .segs.mx').count() == 1 and g.locator('.card').count() == 3, (pills, g.locator('.card .segs.mx').count()))
+    g.locator('.card', has=g.locator('.segs.mx')).locator('.wb').click(); g.tick(600)
+    dd = db(g)['log/2030-04']['days']['2030-04-17']
+    ok('a max saved on a mixed day is kept, and the day keeps both workouts', dd['m'].get('curls') and dd.get('pp') == ['w1', 'm1'] and g.locator('.card .segs.mx').count() == 1, dd)
     g.close()
     g = page(two([3]), keep_wk=True)
     ok('workouts scheduled on the same weekday both show', [x.strip() for x in g.locator('.wlp').all_inner_texts()] == ['Upper Body', 'Arms'] and g.locator('.card').count() == 3)
@@ -626,7 +636,7 @@ with sync_playwright() as p:
     ok('no errors with one-line cards', not g.errs, g.errs)
 
     # max test day, set by hand
-    g = page(); hold(g, g.locator('.week button.now')); g.tick(300); g.click('.dyseg >> text=Max test'); g.tick(100); g.locator('.dyrow').first.click(); g.tick(300); shot(g, '6 max test')
+    g = page(); hold(g, g.locator('.week button.now')); g.tick(300); g.click('.dyseg >> text=Max test'); g.tick(100); g.locator('.dyrow').first.click(); g.tick(300); g.locator('section.sh button[aria-label=Close]').click(); g.tick(500); shot(g, '6 max test')
     ok('max tests fit without scrolling', over(g) <= 0, over(g))
     ok('max test buttons stay inside their cards', g.evaluate("[...document.querySelectorAll('.card')].every(c=>c.getBoundingClientRect().bottom-c.querySelector('.wb').getBoundingClientRect().bottom>=8)"))
     g.locator('.segs.mx button').first.click(); g.tick(200)
