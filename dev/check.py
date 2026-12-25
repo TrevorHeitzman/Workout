@@ -18,7 +18,7 @@ KEY = 'workout-tracker-v1'
 
 ex = lambda i, n, c, g: dict(id=i, name=n, color=c, goal=g, pct=80, sets=3)
 SEED = {'app/settings': {'ex': [ex('pushups', 'Push-ups', 'red', 50), ex('pullups', 'Pull-ups', 'blue', 20), ex('curls', 'Curls', 'purple', 25)],
-                         'goal': 2, 'name': 'Sam', 'plan': [], 'start': '2030-04-01', 'testWeeks': 4, 'won': {}, 'kv': 1, 'tc': 1},
+                         'goal': 2, 'name': 'Sam', 'plan': [], 'start': '2030-04-01', 'testWeeks': 4, 'won': {}, 'kv': 1, 'tc': 1, 'lw': 1},
         'log/2030-04': {'days': {'2030-04-07': {'type': 'max', 's': {}, 'm': {'pushups': 20, 'pullups': 5, 'curls': 10}},
                                  '2030-04-09': {'type': 'train', 's': {'pushups': [16, 16, 16], 'pullups': [4, 4]}, 'm': {}}}}}
 _ids = [e['id'] for e in SEED['app/settings']['ex']]
@@ -981,6 +981,27 @@ with sync_playwright() as p:
     ok('popup settings: reopening starts on Going Forward again', g.locator('.dsg [aria-pressed="true"]').inner_text() == 'Going Forward' and g.locator('#dnote').input_value() == 'Elbows in')
     ok('popup settings: no goal or max test type there (they live in You)', g.locator('.dsel').count() == 0 and 'Goal' not in g.inner_text('.dsh .dset') and 'Max test' not in g.inner_text('.dsh .dset'))
     ok('popup settings: no page errors', not g.errs, g.errs)
+    g.close()
+    import copy
+    L1 = copy.deepcopy(SEED); del L1['app/settings']['lw']; L1['app/settings']['ex'][2].update(mk='lb', start=8, wt=30); L1['log/2030-04']['days']['2030-04-07']['m']['curls'] = 60
+    g = page(L1)
+    cv = lambda: [x for x in db(g)['app/settings']['ex'] if x['id'] == 'curls'][0]
+    wts = lambda: [x.strip() for x in g.locator('.card', has_text='Curls').locator('.wts button').all_inner_texts()]
+    ok('lifts: his existing lifts start on Custom and keep their weight', cv().get('ct') == 1 and wts() == ['30', '30', '30'], (cv(), wts()))
+    g.click('nav >> text=You'); g.tick(200); g.locator('.yxr', has_text='Curls').click(); g.tick(300)
+    ok('lifts: the sheet has the % of Max / Custom switch and a weight row', g.locator('.ytg').count() == 1 and g.locator('[aria-label="weight"]').count() == 1)
+    g.click('.ytg >> text=% of Max'); g.tick(1200)
+    ok('lifts: % of Max shows the share of the max and the weight it comes to', 'cv' and cv().get('ct') is None and g.locator('[aria-label="weight percent"]').input_value() == '75' and 'Of your 60 lbs max · 45 lbs' in g.inner_text('[role=dialog]'), g.inner_text('[role=dialog]')[:400])
+    g.click('[aria-label="Raise weight percent"]'); g.tick(1200)
+    g.click('section.sh [aria-label=Close]'); g.tick(300); g.click('nav >> text=Today'); g.tick(300)
+    ok('lifts: on % of Max the sets use that share of the last max, rounded to 5 lbs', cv().get('wp') == 80 and wts() == ['50', '50', '50'], (cv(), wts()))
+    g.click('nav >> text=You'); g.tick(200); g.locator('.yxr', has_text='Curls').click(); g.tick(300); g.click('.ytg >> text=Custom'); g.tick(1200)
+    ok('lifts: switching back to Custom keeps the weight it came to', cv().get('ct') == 1 and cv().get('wt') == 50, cv())
+    g.click('section.sh [aria-label=Close]'); g.tick(300); g.click('nav >> text=Today'); g.tick(300)
+    g.locator('.fab, [aria-label="Add exercise"]').first.click(); g.tick(300); g.fill('#own', 'Bench Press'); g.tick(200); g.locator('[role=dialog] .ait[aria-label="Add Bench Press"]').first.click(); g.tick(1200)
+    bp = [x for x in db(g)['app/settings']['ex'] if x['name'] == 'Bench Press']
+    ok('catalog defaults: a big lift comes at 3 × 5, 80% of max, 2:30 rest, on % of Max', bp and bp[0].get('start') == 5 and bp[0].get('wp') == 80 and bp[0].get('rest') == 150 and not bp[0].get('ct'), bp)
+    ok('lifts: no page errors', not g.errs, g.errs)
     b.close()
 
 print('\nALL PASSED' if not fails else f'\n{len(fails)} FAILED: ' + ', '.join(fails)); sys.exit(bool(fails))
