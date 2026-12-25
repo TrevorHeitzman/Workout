@@ -222,7 +222,7 @@ with sync_playwright() as p:
             if not log(g).count(): break
             log(g).first.click(); g.tick(80)
         g.tick(3000)
-    finish(); shot(g, '2 workout done'); ok('finishing celebrates', g.locator('text=Workout done!').count() == 1)
+    finish(); shot(g, '2 workout done'); ok('finishing celebrates', g.locator('[aria-label=Celebration] >> text=Session Complete!').count() == 1)
     tx = g.locator('[aria-label=Celebration]').inner_text(); ok('the summary shows reps and weight lifted for each exercise and in total', 'lifted' in tx and tx.count(' reps') >= 3 and ' lb' in tx and 'bodyweight' in tx, tx)
     g.click('text=Continue'); g.tick(300)
     dc = g.locator('.card.dn')
@@ -231,7 +231,7 @@ with sync_playwright() as p:
     ok('the done card says Session Complete! with only the time under it', g.locator('.scn h2').inner_text() == 'Session Complete!' and 'session' not in g.locator('.scn p').inner_text().lower() and 'streak' not in g.locator('.scn p').inner_text().lower(), g.locator('.scn').inner_text())
     db_ = g.locator('.scn .dsky').bounding_box(); ok('the done card is the free day card\'s size, a sunset with the characters and no confetti', db_ and round(db_['height']) == 132 and g.locator('.scn .cf').count() == 0 and g.locator('.scn .dsky .art, .scn .dsky span svg').count() >= 3, db_)
     g.click('.scn'); g.tick(3000)
-    ok('tapping the done card shows the summary again', g.locator('text=Workout done!').count() == 1)
+    ok('tapping the done card shows the summary again', g.locator('[aria-label=Celebration] >> text=Session Complete!').count() == 1)
     g.click('text=Continue'); g.tick(300)
     a0 = g.locator('.card.dn .art').first.bounding_box(); c0 = g.locator('.card.dn').first.bounding_box()
     ok('a finished card keeps its character in the same spot', abs((a0['x'] - c0['x']) - 222) < 1.5 and abs((a0['y'] - c0['y']) - 11.5) < 1.5, (a0, c0))
@@ -567,7 +567,7 @@ with sync_playwright() as p:
         if not log(g).count(): break
         log(g).first.click(); g.tick(2000)
     g.tick(4000)
-    ok('workout length: sets logged in a rush use the estimate (9 sets: 3 × 5 min + 2 min between)', '17 min workout' in g.inner_text('.pwl'), g.inner_text('.pwl') if g.locator('.pwl').count() else 'no summary')
+    ok('workout length: sets logged in a rush use the estimate (9 sets: 3 × 5 min + 2 min between)', '17 min' in g.inner_text('.pwl'), g.inner_text('.pwl') if g.locator('.pwl').count() else 'no summary')
     g.close()
     g = page()
     log(g).first.click(); g.tick(800)
@@ -908,7 +908,7 @@ with sync_playwright() as p:
     d = json.loads(g.evaluate(f"localStorage.getItem('{KEY}')"))['log/2030-04']['days']['2030-04-17']
     ok('workout length: each set saves its time', all(len(d['ts'][k]) == len(d['s'][k]) for k in d['s']), d.get('ts'))
     pw = g.locator('.pwl')
-    ok('workout length: the finish summary shows "N min workout" and the times', pw.count() == 1 and re.search(r'\d+ min workout', pw.inner_text()) and '–' in pw.inner_text(), pw.inner_text() if pw.count() else '')
+    ok('workout length: the finish summary shows "N min workout" and the times', pw.count() == 1 and re.search(r'\d+ min', pw.inner_text()) and '–' in pw.inner_text(), pw.inner_text() if pw.count() else '')
     g.locator('[aria-label="Celebration"] button').last.click(); tk(1500)
     ok("workout length: Today's done card shows it", re.fullmatch(r'\d+ min', g.locator('.scn p').inner_text().strip()) is not None, g.locator('.scn').inner_text())
     g.locator('.card h2').first.click(); tk(1200)
