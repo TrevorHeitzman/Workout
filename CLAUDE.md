@@ -142,7 +142,7 @@ Read only the part of `app.html` you need: search for the function name. Add a c
 
 **Platform**
 - Home Screen web app, because he did not want Claude's bar at the top. The older Claude artifact copy is retired: don't update it.
-- A native version (Expo / React Native, App Store) comes later, once the design settles. The screens would need rebuilding. He has Expo Go; whether he has a computer is unknown.
+- A native version (Expo / React Native) is started (25 Dec, he asked): it will go on the App Store for anyone, free at first, a subscription maybe later (he enrolls as an individual; an LLC can come later). It lives in the private repository `trevorheitzman/workout-app` (this one stays public; never copy his data there either). He has a Mac (Node.js installed; Xcode, GitHub Desktop and an Expo account in progress) and wants real installs, not Expo Go: for now the free Apple ID (install from the Mac with `npx expo run:ios --device`, reinstall every 7 days), changes reaching the phone as Expo updates; TestFlight once he buys the $99 membership. A bare-bones Today screen is in that repository to test the install path first; the real screens get rebuilt after.
 
 ## iPhone rules learned the hard way
 
