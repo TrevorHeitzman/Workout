@@ -32,8 +32,8 @@ def ok(name, cond, extra=''):
 with sync_playwright() as p:
     cx = '/opt/pw-browsers/chromium'
     b = p.chromium.launch(executable_path=cx) if os.path.exists(cx) else p.chromium.launch()
-    def page(seed=SEED, w=402, hh=812, real_clock=False, keep_wk=False):
-        c = b.new_context(viewport={'width': w, 'height': hh}, timezone_id='America/Chicago', accept_downloads=True)
+    def page(seed=SEED, w=402, hh=812, real_clock=False, keep_wk=False, touch=False):
+        c = b.new_context(viewport={'width': w, 'height': hh}, timezone_id='America/Chicago', accept_downloads=True, has_touch=touch)
         g = c.new_page(); g.set_default_timeout(6000); g.errs = []
         g.on('pageerror', lambda e: g.errs.append(str(e)[:300]))
         if not real_clock: g.clock.install(time=WED)
@@ -74,6 +74,20 @@ with sync_playwright() as p:
     ok('a future day shows the same cards as today, with the log button', g2.locator('.card.one').count() == 3 and g2.locator('.card .wb.g').count() == 3 and g2.locator('.box.row').count() == 0)
     g2.locator('.card').first.locator('.wb.g').click(); g2.tick(400)
     ok('a set can be logged ahead on a future day', g2.locator('.card').first.locator('.segs b.on').count() == 1)
+    g2.context.close()
+    g2 = page(touch=True)   # Preact listens for touch events only where the browser has them, like the iPhone
+    def wsw(g, x0, x1, y1=60):
+        g.evaluate('''([x0,x1,y1])=>{const el=document.querySelector('.week button:nth-child(4)');const T=(x,y)=>new Touch({identifier:1,target:el,clientX:x,clientY:y});
+          el.dispatchEvent(new TouchEvent('touchstart',{touches:[T(x0,60)],changedTouches:[T(x0,60)],bubbles:true}));
+          el.dispatchEvent(new TouchEvent('touchmove',{touches:[T(x1,y1)],changedTouches:[T(x1,y1)],bubbles:true}));
+          el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[T(x1,y1)],bubbles:true}))}''', [x0, x1, y1]); g.tick(500)
+    wday = lambda g: g.locator('.week button.sel').get_attribute('aria-label')
+    wsw(g2, 300, 120)
+    ok('week row: swiping left goes to the next week', wday(g2).startswith('Wednesday, April 24'), wday(g2))
+    wsw(g2, 100, 300); wsw(g2, 100, 300)
+    ok('week row: swiping right goes to the week before', wday(g2).startswith('Wednesday, April 10'), wday(g2))
+    wsw(g2, 200, 230); wsw(g2, 200, 150, 200)
+    ok('week row: a short or mostly vertical swipe does not change week', wday(g2).startswith('Wednesday, April 10'), wday(g2))
     g2.context.close()
     g2 = page(); c1 = g2.locator('.card').first.locator('.wb.g')
     for _ in range(2): c1.click(); g2.tick(300)
