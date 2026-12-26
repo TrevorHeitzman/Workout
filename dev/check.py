@@ -1015,6 +1015,14 @@ with sync_playwright() as p:
     g.select_option('#dmks', 'lb'); g.tick(1200)
     pu = [x for x in db(g)['app/settings']['ex'] if x['id'] == 'pullups'][0]
     ok('popup: changing the max type there changes the exercise, clears its goal and starts its charts fresh', pu.get('mk') == 'lb' and pu.get('goal') == 0 and pu.get('kd') == '2030-04-17' and g.inner_text('.dsh .dmk span') == 'One Rep Max', pu)
+    if g.locator('.dsh [aria-label=Close]').count(): g.click('.dsh [aria-label=Close]'); g.tick(500)
+    g.locator('.wlp').first.click(); g.tick(500); g.locator('.dyseg button', has_text='Max').click(); g.tick(200); g.locator('.dyrow').first.click(); g.tick(500); g.locator('section.sh button[aria-label=Close]').click(); g.tick(500)
+    g.click('h2.nm:text-is("Push-ups")'); g.tick(500); g.click('.dsg >> text=Just Today'); g.tick(200)
+    ok('popup on a max test day: Just Today has the max and its weight, no sets or rest', g.locator('.dsh .dsr', has_text='Max reps').count() == 1 and g.locator('.dsh .dsr', has_text='Sets a day').count() == 0 and g.locator('.dsh .dsr', has_text='Rest').count() == 0, g.inner_text('.dsh .dset'))
+    g.click('.dsh [aria-label="More max"]'); g.tick(100); g.click('.dsh [aria-label="More max"]'); g.tick(100); g.click('.dsh [aria-label="More max weight"]'); g.tick(300)
+    g.click('.dsh [aria-label=Close]'); g.tick(500)
+    mc = g.locator('.card', has_text='Push-ups')
+    ok('popup on a max test day: the card shows the max and weight set there', mc.locator('.segs b').first.inner_text().strip() == '22' and mc.locator('.wts button').first.inner_text().strip() == '+5', mc.inner_text())
     ok('lifts: no page errors', not g.errs, g.errs)
     b.close()
 
