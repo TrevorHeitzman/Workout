@@ -833,7 +833,7 @@ with sync_playwright() as p:
     ok('popup history: a max test row is just the result, no "Max test" words', 'Max test' not in g.inner_text('.dsh .dh') and g.locator('.dsh .dh .g b', has_text='55 lbs').count() >= 1)
     ups = g.locator('.dsh .dh .dup').all_inner_texts()
     ok('popup history: a max test that beat the one before shows a green +n', len(ups) >= 1 and all(re.fullmatch(r'\+\d+', u.strip()) for u in ups), ups)
-    mt = ' '.join(g.inner_text('.dsh .dmx').split())
+    mt = ' '.join(' '.join(g.inner_text(q) for q in ('.dsh .dmv', '.dsh .dmk span', '.dsh .dpc')).split())
     ok('the popup max card: no title; max/goal, the type centred between it and the %, then a bar', mt == '55/70 lbs One Rep Max 79%' and g.locator('.dsh .dmx h2').count() == 0 and g.locator('.dsh .dmx .gsol').count() == 1, mt)
     vb, kb, pb = g.locator('.dsh .dmv').bounding_box(), g.locator('.dsh .dmk').bounding_box(), g.locator('.dsh .dpc').bounding_box()
     ok('the popup max type sits centred between the numbers and the %', abs((kb['x'] - (vb['x'] + vb['width'])) - (pb['x'] - (kb['x'] + kb['width']))) < 1.5, (vb, kb, pb))
@@ -1001,6 +1001,11 @@ with sync_playwright() as p:
     g.locator('.fab, [aria-label="Add exercise"]').first.click(); g.tick(300); g.fill('#own', 'Bench Press'); g.tick(200); g.locator('[role=dialog] .ait[aria-label="Add Bench Press"]').first.click(); g.tick(1200)
     bp = [x for x in db(g)['app/settings']['ex'] if x['name'] == 'Bench Press']
     ok('catalog defaults: a big lift comes at 3 × 5, 80% of max, 2:30 rest, on % of Max', bp and bp[0].get('start') == 5 and bp[0].get('wp') == 80 and bp[0].get('rest') == 150 and not bp[0].get('ct'), bp)
+    g.click('h2.nm:text-is("Pull-ups")'); g.tick(500)
+    ok('popup: the max type in the max card is a picker', g.locator('.dsh .dmk select#dmks').count() == 1 and g.locator('.dsh .dmk span').inner_text().strip() == 'Max Reps', g.locator('.dsh .dmk span').inner_text() if g.locator('.dsh .dmk').count() else 'none')
+    g.select_option('#dmks', 'lb'); g.tick(1200)
+    pu = [x for x in db(g)['app/settings']['ex'] if x['id'] == 'pullups'][0]
+    ok('popup: changing the max type there changes the exercise, clears its goal and starts its charts fresh', pu.get('mk') == 'lb' and pu.get('goal') == 0 and pu.get('kd') == '2030-04-17' and g.inner_text('.dsh .dmk span') == 'One Rep Max', pu)
     ok('lifts: no page errors', not g.errs, g.errs)
     b.close()
 
