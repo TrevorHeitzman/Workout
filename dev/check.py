@@ -17,8 +17,8 @@ URL = f'http://127.0.0.1:{srv.server_port}/'
 KEY = 'workout-tracker-v1'
 
 ex = lambda i, n, c, g: dict(id=i, name=n, color=c, goal=g, pct=80, sets=3)
-SEED = {'app/settings': {'ex': [ex('pushups', 'Push-ups', 'red', 50), ex('pullups', 'Pull-ups', 'blue', 20), ex('curls', 'Curls', 'purple', 25)],
-                         'goal': 2, 'name': 'Sam', 'plan': [], 'start': '2030-04-01', 'testWeeks': 4, 'won': {}, 'kv': 1, 'tc': 1, 'lw': 1},
+SEED = {'app/settings': {'ex': [dict(ex('pushups', 'Push-ups', 'red', 50), ct=1, start=16), dict(ex('pullups', 'Pull-ups', 'blue', 20), ct=1, start=4), dict(ex('curls', 'Curls', 'purple', 25), ct=1, start=8)],
+                         'goal': 2, 'name': 'Sam', 'plan': [], 'start': '2030-04-01', 'testWeeks': 4, 'won': {}, 'kv': 1, 'tc': 1, 'lw': 1, 'pr': 1},
         'log/2030-04': {'days': {'2030-04-07': {'type': 'max', 's': {}, 'm': {'pushups': 20, 'pullups': 5, 'curls': 10}},
                                  '2030-04-09': {'type': 'train', 's': {'pushups': [16, 16, 16], 'pullups': [4, 4]}, 'm': {}}}}}
 _ids = [e['id'] for e in SEED['app/settings']['ex']]
@@ -129,7 +129,7 @@ with sync_playwright() as p:
     pc.locator('.segs button').nth(2).click(); g.tick(100)
     ok('the set editor is one pill bar: trash, reps, weight, done', g.locator('.bar.ed').count() == 1 and TX(g.locator('.bar.ed')).replace(' ', '') == '16reps+10lbs', (TX(g.locator('.bar.ed')), g.locator('.bar.ed input.nbx').evaluate_all('l=>l.map(x=>[x.value,document.activeElement===x])')) if g.locator('.bar.ed').count() else 'none')
     g.click('[aria-label="More reps"]'); g.click('[aria-label="More reps"]'); g.tick(100)
-    ok('a set still to do can get its own reps', day(g, '2030-04-17')['t']['pushups'][2] == 18 and pc.locator('.segs b').all_inner_texts() == ['17', '16', '18'], (day(g, '2030-04-17').get('t'), pc.locator('.segs b').all_inner_texts()))
+    ok('a set still to do can get its own reps, and that becomes the plan going forward', (day(g, '2030-04-17').get('t') or {}).get('pushups', [None]*3)[2] is None and [x for x in db(g)['app/settings']['ex'] if x['id'] == 'pushups'][0].get('tgs') == [16, 16, 18] and pc.locator('.segs b').all_inner_texts() == ['17', '16', '18'], (day(g, '2030-04-17').get('t'), pc.locator('.segs b').all_inner_texts()))
     ad, sb = pc.locator('.ad').bounding_box(), pc.locator('.segs span').first.bounding_box()
     ok('while editing, a + sits after the set bars, centered on them', abs((ad['y'] + ad['height'] / 2) - (sb['y'] + sb['height'] / 2)) < 1 and ad['x'] > pc.locator('.segs span').nth(2).bounding_box()['x'], (ad, sb))
     pc.locator('.ad').click(); g.tick(100)
@@ -159,8 +159,8 @@ with sync_playwright() as p:
     ok('tapping the selected set again deselects it and closes the editor', g.locator('.bar.ed').count() == 0)
     for k in (6, 7, 8): seg(k).click(); g.tick(80)
     ok('tapping more sets selects them all', sel() == [6, 7, 8], sel())
-    g.click('[aria-label="More reps"]'); g.tick(100); t = day(g, '2030-04-17')['t']['pushups']
-    ok('changing reps sets every selected set to the same number', t[6] == t[7] == t[8] and t[8] is not None, t)
+    g.click('[aria-label="More reps"]'); g.tick(100); t = [x.strip() for x in pc.locator('.segs b').all_inner_texts()]
+    ok('changing reps sets every selected set to the same number', t[6] == t[7] == t[8] and t[8] != t[5], t)
     def slide(a, b):
         p0 = seg(a).bounding_box(); g.mouse.move(p0['x'] + 17, p0['y'] + 15); g.mouse.down(); g.tick(50)
         for k in range(a, b + 1):
@@ -198,7 +198,7 @@ with sync_playwright() as p:
     g.mouse.click(200, 650); g.tick(200)
     ok('tapping elsewhere while editing closes the editor and throws the changes away', g.locator('.bar.ed').count() == 0 and day(g, '2030-04-17') == d0 and g.evaluate("()=>JSON.parse(localStorage.getItem('workout-tracker-v1'))['app/settings'].ex[0].wt") == w0, (day(g, '2030-04-17'), d0))
     seg(1).click(); g.tick(100); g.click('[aria-label="More reps"]'); g.click('[aria-label="Done"]'); g.tick(100); d1 = day(g, '2030-04-17')
-    ok('done keeps the changes and offers undo', d1 != d0 and g.locator('.und').count() == 1)
+    ok('done keeps the changes and offers undo', g.locator('.card').first.locator('.segs b').nth(1).inner_text().strip() == '19' and g.locator('.und').count() == 1, (g.locator('.card').first.locator('.segs b').all_inner_texts(), d0, d1))
     g.click('[aria-label="Undo"]'); g.tick(100)
     ok('undo takes the whole edit back', day(g, '2030-04-17') == d0, (day(g, '2030-04-17'), d0))
     pc.locator('.art').click(); g.tick(50)
@@ -452,18 +452,12 @@ with sync_playwright() as p:
     ok('You lists each exercise as a row that opens its settings', g.locator('.yxr').count() == 4)
     g.locator('.yxr').first.click(); g.tick(300)
     ok('each exercise can choose its max test type in its sheet', g.locator('[role=dialog] select[id^=mk-]').count() == 1 and g.locator('text=Move up').count() == 0)
-    ok('targets: % of Max by default, with set size 80%', g.locator('.ytg [aria-pressed=true]').inner_text() == '% of Max' and g.locator('[aria-label="set size"]').input_value() == '80')
-    g.click('.ytg >> text=Custom'); g.tick(1200)
-    e0 = db(g)['app/settings']['ex'][0]
-    ok('targets: Custom keeps the current target as reps per set', e0.get('ct') == 1 and e0.get('start') == 16, e0)
+    ok('targets: no % of Max for reps, just reps per set', g.locator('.ytg').count() == 0 and g.locator('[aria-label="set size"]').count() == 0 and g.locator('[aria-label="reps per set"]').input_value() == '16')
     g.click('[aria-label="Raise reps per set"]'); g.tick(100); g.click('text=Different each set'); g.tick(100); g.click('[aria-label="Lower set 3"]'); g.tick(1200)
     ok('targets: different reps for each set are saved', db(g)['app/settings']['ex'][0].get('tgs') == [17, 17, 16], db(g)['app/settings']['ex'][0])
     g.click('section.sh [aria-label=Close]'); g.tick(300); g.click('nav >> text=Today'); g.tick(300); g.locator('.week button').nth(3).click(); g.tick(300)
     ok('targets: Today shows the custom reps above the bars', [x.strip() for x in g.locator('.card').first.locator('.segs b').all_inner_texts()][:3] == ['17', '17', '16'], g.locator('.card').first.locator('.segs b').all_inner_texts())
     g.locator('.week button').nth(2).click(); g.tick(300)
-    g.click('nav >> text=You'); g.tick(300); g.locator('.yxr').first.click(); g.tick(300); g.click('.ytg >> text=% of Max'); g.tick(1200)
-    ok('targets: back to % of Max clears the custom reps', 'ct' not in db(g)['app/settings']['ex'][0] and 'tgs' not in db(g)['app/settings']['ex'][0])
-    g.click('section.sh [aria-label=Close]'); g.tick(300)
     g.close()
 
     # workouts: several training and max test workouts
@@ -1037,7 +1031,7 @@ with sync_playwright() as p:
     bp = [x for x in db(g)['app/settings']['ex'] if x['name'] == 'Bench Press']
     ok('catalog defaults: a big lift comes at 3 × 5, 80% of max, 2:30 rest, on % of Max', bp and bp[0].get('start') == 5 and bp[0].get('wp') == 80 and bp[0].get('rest') == 150 and not bp[0].get('ct'), bp)
     g.click('h2.nm:text-is("Push-ups")'); g.tick(500)
-    ok('popup settings: a Reps row shows the target, with the % of max under it', g.locator('.dsh .dsr', has_text='Reps').count() >= 1 and '80% of max' in g.inner_text('.dsh .dset') and g.locator('.dsh [aria-label="More reps"]').count() == 1)
+    ok('popup settings: a Reps row shows the target', g.locator('.dsh .dsr', has_text='Reps').count() >= 1 and '% of max' not in g.inner_text('.dsh .dset') and g.locator('.dsh [aria-label="More reps"]').count() == 1)
     g.click('.dsh [aria-label="More reps"]'); g.tick(1200)
     pz = [x for x in db(g)['app/settings']['ex'] if x['id'] == 'pushups'][0]
     ok('popup settings: changing reps Going Forward sets custom reps per set', pz.get('ct') == 1 and pz.get('start') == 17, pz)
@@ -1059,6 +1053,31 @@ with sync_playwright() as p:
     mc = g.locator('.card', has_text='Push-ups')
     ok('popup on a max test day: the card shows the max and weight set there', mc.locator('.segs b').first.inner_text().strip() == '22' and mc.locator('.wts button').first.inner_text().strip() == '+5', mc.inner_text())
     ok('lifts: no page errors', not g.errs, g.errs)
+    g.close()
+
+    # reps have no % of max; set editor changes to planned sets go forward for the workout
+    P0 = json.loads(json.dumps(SEED)); st = P0['app/settings']; del st['pr']
+    for e in st['ex']: e.pop('ct'); e.pop('start')
+    st['wk'] = [{'id': 'w1', 'name': 'Upper', 'k': 'train', 'ex': ['pushups', 'pullups'], 'days': [3]}, {'id': 'w2', 'name': 'Mixed', 'k': 'train', 'ex': ['pushups', 'curls'], 'days': [4]}, {'id': 'm1', 'name': 'Max Test', 'k': 'max', 'ex': _ids, 'days': []}]
+    g = page(P0, keep_wk=True); g.tick(1200)
+    pz = lambda: [x for x in db(g)['app/settings']['ex'] if x['id'] == 'pushups'][0]
+    wo = lambda i: [w for w in db(g)['app/settings']['wk'] if w['id'] == i][0].get('o', {}).get('pushups', {})
+    ok('reps: the one-time pass turns % of max into reps per set at the same number', pz().get('ct') == 1 and pz().get('start') == 16 and db(g)['app/settings'].get('pr') == 1, pz())
+    pc = g.locator('.card', has_text='Push-ups')
+    pc.locator('.segs button').nth(1).click(); g.tick(100); g.click('[aria-label="More reps"]'); g.click('[aria-label="Heavier"]'); g.tick(100)
+    g.mouse.click(200, 650); g.tick(1200)
+    ok('set editor: cancelling puts the plan back too', wo('w1') == {} and pz().get('start') == 16 and not pz().get('wt'), (wo('w1'), pz()))
+    pc.locator('.segs button').nth(1).click(); g.tick(100); g.click('[aria-label="More reps"]'); g.click('[aria-label="Heavier"]'); g.click('[aria-label="Done"]'); g.tick(1200)
+    ok('set editor: a planned set\'s reps and weight go forward for this workout only', wo('w1').get('tgs') == [16, 17, 16] and wo('w1').get('wt') == 5 and wo('w2') == {} and pz().get('start') == 16, (wo('w1'), wo('w2'), pz()))
+    pc.locator('.wb.g').click(); g.tick(400); pc.locator('.segs button').first.click(); g.tick(100); g.click('[aria-label="Fewer reps"]'); g.click('[aria-label="Done"]'); g.tick(1200)
+    ok('set editor: fixing a logged set changes that day only', wo('w1').get('tgs') == [16, 17, 16] and day(g, '2030-04-17')['s']['pushups'] == [15], (wo('w1'), day(g, '2030-04-17')))
+    pc.locator('.segs button').nth(2).click(); g.tick(100); pc.locator('.ad').click(); g.tick(100); g.click('[aria-label="Done"]'); g.tick(1200)
+    ok('set editor: adding a set adds it going forward for this workout', wo('w1').get('sets') == 4 and wo('w1').get('tgs') == [16, 17, 16, 16], wo('w1'))
+    pc.locator('.segs [data-si="3"]').click(); g.tick(100); g.click('[aria-label="Remove this set"]'); g.click('[aria-label="Done"]'); g.tick(1200)
+    ok('set editor: removing a planned set removes it going forward', wo('w1').get('sets') == 3 and wo('w1').get('tgs') == [16, 17, 16], wo('w1'))
+    g.locator('.week button').nth(3).click(); g.tick(300)
+    ok('set editor: the other workout keeps its own plan', [x.strip() for x in g.locator('.card', has_text='Push-ups').locator('.segs b').all_inner_texts()] == ['16', '16', '16'], g.locator('.card', has_text='Push-ups').locator('.segs b').all_inner_texts())
+    ok('reps: no page errors', not g.errs, g.errs)
     b.close()
 
 print('\nALL PASSED' if not fails else f'\n{len(fails)} FAILED: ' + ', '.join(fails)); sys.exit(bool(fails))
