@@ -134,6 +134,7 @@ with sync_playwright() as p:
     ok('while editing, a + sits after the set bars, centered on them', abs((ad['y'] + ad['height'] / 2) - (sb['y'] + sb['height'] / 2)) < 1 and ad['x'] > pc.locator('.segs span').nth(2).bounding_box()['x'], (ad, sb))
     pc.locator('.ad').click(); g.tick(100)
     ok('the + adds a set for that day', day(g, '2030-04-17')['n']['pushups'] == 4 and pc.locator('.segs span').count() == 4, day(g, '2030-04-17').get('n'))
+    ok('a new set starts at the reps and weight of the set before it', pc.locator('.segs b').all_inner_texts()[3] == '18' and pc.locator('.wts button').all_inner_texts()[3] == pc.locator('.wts button').all_inner_texts()[2], (pc.locator('.segs b').all_inner_texts(), pc.locator('.wts button').all_inner_texts()))
     for _ in range(3): pc.locator('.ad').click(); g.tick(100)
     w0, w1 = [pc.locator('.segs').nth(i).locator('span').first.bounding_box()['width'] for i in (0, 1)]
     ww0, ww1 = [pc.locator('.wts').nth(i).locator('button').first.bounding_box()['width'] for i in (0, 1)]
@@ -982,6 +983,9 @@ with sync_playwright() as p:
     cl = lambda: (g.click('.dsh [aria-label="Close"]'), tk(600))
     op()
     ok('popup settings: the note sits under the max card, then Settings, opening on Going Forward', g.locator('.dsh .dmx + .dnote').count() == 1 and g.locator('#dnote').get_attribute('placeholder') == 'Add a note' and g.locator('.dsg [aria-pressed="true"]').inner_text() == 'Going Forward')
+    g.fill('#dnote', 'Three seconds down with a one-second pause at the bottom, then press up hard and keep the elbows tucked in'); tk(200)
+    nb = g.eval_on_selector('#dnote', 'e=>[e.clientHeight,e.scrollHeight]')
+    ok('popup: a long note grows to show every line, nothing cut off', nb[0] >= nb[1] and nb[0] >= 60, nb)
     g.fill('#dnote', 'Elbows in'); g.locator('#dnote').blur(); tk(1500)
     ok('popup settings: the note is saved with the exercise', [x for x in cf()['ex'] if x['id'] == eid][0].get('note') == 'Elbows in')
     s0 = e0.get('sets', 3); g.click('[aria-label="More sets"]'); tk(1500)
