@@ -986,6 +986,8 @@ with sync_playwright() as p:
     g.fill('#dnote', 'Three seconds down with a one-second pause at the bottom, then press up hard and keep the elbows tucked in'); tk(200)
     nb = g.eval_on_selector('#dnote', 'e=>[e.clientHeight,e.scrollHeight]')
     ok('popup: a long note grows to show every line, nothing cut off', nb[0] >= nb[1] and nb[0] >= 60, nb)
+    g.locator('#dnote').blur(); tk(200)
+    ok('popup: when not typing, the note is drawn as plain text (iOS clipped letters inside the box)', g.eval_on_selector('#dnote', 'e=>getComputedStyle(e).color') == 'rgba(0, 0, 0, 0)' and g.eval_on_selector('.dnw', 'e=>getComputedStyle(e,"::after").visibility') == 'visible')
     g.fill('#dnote', 'Elbows in'); g.locator('#dnote').blur(); tk(1500)
     ok('popup settings: the note is saved with the exercise', [x for x in cf()['ex'] if x['id'] == eid][0].get('note') == 'Elbows in')
     s0 = e0.get('sets', 3); g.click('[aria-label="More sets"]'); tk(1500)
