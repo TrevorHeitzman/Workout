@@ -959,11 +959,11 @@ with sync_playwright() as p:
     ok('popup settings: Every workout changes the plan', [x for x in cf()['ex'] if x['id'] == eid][0].get('sets') == s0 + 1)
     g.click('[aria-label="Less sets"]'); tk(300)
     w0 = e0.get('wt', 0) or 0
-    g.click('.dset .dsl >> text=Different each set >> nth=0'); tk(200)
+    g.click('.dset .dsl >> text=Different each set >> nth=1'); tk(200)
     g.click('[aria-label="More weight, set 2"]'); tk(1500)
     ex = [x for x in cf()['ex'] if x['id'] == eid][0]
     ok('popup settings: weight can differ per set for every workout', ex.get('wts', [None, None])[1] == w0 + 5 and g.locator('.dsr.ind').count() == s0, ex.get('wts'))
-    g.click('.dset .dsl >> text=Different each set'); tk(200)
+    g.click('.dset .dsl >> text=Different each set >> nth=1'); tk(200)
     g.click('[aria-label="More rest, after set 1"]'); tk(1500)
     ok('popup settings: rest can differ per set', [x for x in cf()['ex'] if x['id'] == eid][0].get('rests', [0])[0] == 105)
     cl(); g.locator('.card').first.locator('.wb.g').click(); tk(300)
@@ -1001,6 +1001,15 @@ with sync_playwright() as p:
     g.locator('.fab, [aria-label="Add exercise"]').first.click(); g.tick(300); g.fill('#own', 'Bench Press'); g.tick(200); g.locator('[role=dialog] .ait[aria-label="Add Bench Press"]').first.click(); g.tick(1200)
     bp = [x for x in db(g)['app/settings']['ex'] if x['name'] == 'Bench Press']
     ok('catalog defaults: a big lift comes at 3 × 5, 80% of max, 2:30 rest, on % of Max', bp and bp[0].get('start') == 5 and bp[0].get('wp') == 80 and bp[0].get('rest') == 150 and not bp[0].get('ct'), bp)
+    g.click('h2.nm:text-is("Push-ups")'); g.tick(500)
+    ok('popup settings: a Reps row shows the target, with the % of max under it', g.locator('.dsh .dsr', has_text='Reps').count() >= 1 and '80% of max' in g.inner_text('.dsh .dset') and g.locator('.dsh [aria-label="More reps"]').count() == 1)
+    g.click('.dsh [aria-label="More reps"]'); g.tick(1200)
+    pz = [x for x in db(g)['app/settings']['ex'] if x['id'] == 'pushups'][0]
+    ok('popup settings: changing reps Going Forward sets custom reps per set', pz.get('ct') == 1 and pz.get('start') == 17, pz)
+    g.click('.dsg >> text=Just Today'); g.tick(200); g.click('.dsh [aria-label="Less reps"]'); g.tick(200); g.click('.dsh [aria-label="Less reps"]'); g.tick(1200)
+    ok('popup settings: Just Today reps set that day\'s targets only', day(g, '2030-04-17').get('t', {}).get('pushups') == [15, 15, 15] and [x for x in db(g)['app/settings']['ex'] if x['id'] == 'pushups'][0].get('start') == 17, day(g, '2030-04-17'))
+    g.click('.dsh [aria-label=Close]'); g.tick(500)
+    ok('popup settings: the card shows the reps set for the day', [x.strip() for x in g.locator('.card', has_text='Push-ups').locator('.segs b').all_inner_texts()][:3] == ['15', '15', '15'], g.locator('.card', has_text='Push-ups').locator('.segs b').all_inner_texts())
     g.click('h2.nm:text-is("Pull-ups")'); g.tick(500)
     ok('popup: the max type in the max card is a picker', g.locator('.dsh .dmk select#dmks').count() == 1 and g.locator('.dsh .dmk span').inner_text().strip() == 'Max Reps', g.locator('.dsh .dmk span').inner_text() if g.locator('.dsh .dmk').count() else 'none')
     g.select_option('#dmks', 'lb'); g.tick(1200)
